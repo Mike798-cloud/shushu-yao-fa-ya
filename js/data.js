@@ -78,23 +78,37 @@ const SET_ICONS = {
   font:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 4l6 16h-2.3l-1.3-3.6H9.6L8.3 20H6L12 4zm-1.4 10.4h2.8L12 9.7l-1.4 4.7z"/></svg>'
 };
 
-/* ---- 桌面 App 图标配置 ---- */
+/* ---- 微信内线性图标（24x24，stroke 风格，颜色随 currentColor） ---- */
+const WX_ICONS = {
+  moments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><line x1="4" y1="12" x2="20" y2="12"/></svg>',
+  mini:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
+  service:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  paycode:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" height="16" width="7" rx="1.4"/><rect x="13" y="4" width="7" height="7" rx="1.4"/><rect x="13" y="13" width="7" height="7" rx="1.4"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18M16 14h2"/></svg>',
+  bill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>',
+  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  fav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4l2.3 4.6 5.1.8-3.7 3.6.9 5.1L12 15.7 7.4 18.1l.9-5.1L4.6 9.4l5.1-.8z"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9l1-4h14l1 4M4 9v10h16V9M4 9h16"/><path d="M9 19v-5h6v5"/></svg>',
+  contacts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="9" r="3.4"/><path d="M5 20a7 7 0 0114 0"/></svg>',
+  compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-4 3v-3H4z"/></svg>'
+};
+
+/* ---- 桌面独立 App（朋友圈/小程序/钱包/购物已收进微信，不在桌面） ---- */
 const APPS = {
   ashu:[
-    {id:"wechat",ic:"💬",n:"微信"},{id:"moments",ic:"🌈",n:"朋友圈"},{id:"phone",ic:"📞",n:"电话"},
-    {id:"sms",ic:"✉️",n:"短信"},{id:"browser",ic:"🌐",n:"浏览器"},
-    {id:"album",ic:"🖼️",n:"相册"},{id:"music",ic:"🎵",n:"音乐"},
-    {id:"mini",ic:"🔲",n:"小程序"},{id:"memo",ic:"📝",n:"备忘录"},
-    {id:"settings",ic:"⚙️",n:"设置"},{id:"map",ic:"🗺️",n:"地图"},
-    {id:"pay",ic:"💰",n:"钱包"},{id:"shop",ic:"🛒",n:"购物"}
+    {id:"wechat",n:"微信"},{id:"phone",n:"电话"},{id:"sms",n:"短信"},
+    {id:"browser",n:"浏览器"},{id:"album",n:"相册"},{id:"music",n:"音乐"},
+    {id:"memo",n:"备忘录"},{id:"settings",n:"设置"},{id:"map",n:"地图"}
   ],
   mom:[
-    {id:"wechat",ic:"💬",n:"微信"},{id:"moments",ic:"🌈",n:"朋友圈"},{id:"phone",ic:"📞",n:"电话"},
-    {id:"sms",ic:"✉️",n:"短信"},{id:"browser",ic:"🌐",n:"浏览器"},
-    {id:"album",ic:"🖼️",n:"相册"},{id:"music",ic:"🎵",n:"音乐"},
-    {id:"mini",ic:"🔲",n:"小程序"},{id:"memo",ic:"📝",n:"备忘录"},
-    {id:"settings",ic:"⚙️",n:"设置"},{id:"map",ic:"🗺️",n:"地图"},
-    {id:"pay",ic:"💰",n:"钱包"},{id:"shop",ic:"🛒",n:"购物"}
+    {id:"wechat",n:"微信"},{id:"phone",n:"电话"},{id:"sms",n:"短信"},
+    {id:"browser",n:"浏览器"},{id:"album",n:"相册"},{id:"music",n:"音乐"},
+    {id:"memo",n:"备忘录"},{id:"settings",n:"设置"},{id:"map",n:"地图"}
   ]
 };
 
@@ -110,11 +124,16 @@ const COMMONS = {
       {ic:"bell",c:"#b9772e",l:"通知管理"},
       {ic:"phone",c:"#6b7280",l:"关于手机",v:"安卓 13"}
     ]},
-    music:{song:"夜空中最亮的星",artist:"正在本地播放",disc:"🌙"},
+    music:{songs:[
+      {t:"夜空中最亮的星",a:"逃跑计划",c:IMG.night,dur:252,ly:["夜空中最亮的星","能否听清","那仰望的人","心底的孤独和叹息"]},
+      {t:"理想三旬",a:"陈鸿宇",c:IMG.sketchbook,dur:210,ly:["雨后有车驶来","驶过暮色苍白","旧铁皮往南开"]},
+      {t:"阿树的demo",a:"李树",c:IMG.sprout,dur:198,ly:["小树苗","慢慢长","总有一天","能摸到光"]}
+    ]},
     map:{placeholder:"临江市 · 老城区"},
-    shop:{orders:[
-      {n:"水彩颜料套装 24 色",st:"待付款",p:"¥86.00"},
-      {n:"速写本 160g",st:"已签收",p:"¥18.50"}
+    shop:{goods:[
+      {id:"g1",img:IMG.artroom,title:"专业水彩颜料套装 24色 学生入门",price:86,old:128,sold:1200,spec:["12色","24色","36色"]},
+      {id:"g2",img:IMG.sketchbook,title:"160g 速写本 100张 不易透色",price:18.5,old:25,sold:3400,spec:["1本","3本装","5本装"]},
+      {id:"g3",img:IMG.sprout,title:"素描铅笔套装 专业绘图",price:32,old:45,sold:2600,spec:["基础6支","进阶12支"]}
     ]},
     wechat:{threads:[
       {id:"wteam",unread:0,msgs:[M("wteam","text","你的账号在新设备登录，如非本人操作请及时修改密码。","系统")]},
@@ -145,7 +164,14 @@ const COMMONS = {
       {n:"截图",c:IMG.classmates,photos:[IMG.classmates,IMG.room]},
       {n:"存的画",c:IMG.sprout,photos:[IMG.sprout,IMG.sketchbook,IMG.artroom]}
     ]},
-    mini:{},
+    mini:{list:[
+      {id:"bus",n:"乘车码",c:"#3c78d8",open:"qrcode"},
+      {id:"ledger",n:"记账本",c:"#b9772e",open:"ledger"},
+      {id:"draw",n:"画画",c:"#8a5a9c",open:"web",kind:"draw"},
+      {id:"parcel",n:"快递",c:"#5a6b7e",open:"web",kind:"parcel"},
+      {id:"health",n:"健康",c:"#c95a5a",open:"web",kind:"health"},
+      {id:"grocery",n:"买菜",c:"#5d7a4a",open:"web",kind:"grocery"}
+    ]},
     pay:{balance:126.5,bills:[
       {n:"楼下便利店",t:"今天 21:40",a:"-8.50"},
       {n:"画材店 铅笔",t:"昨天 17:05",a:"-36.00"},
@@ -155,6 +181,20 @@ const COMMONS = {
       {t:"值日",p:"周五轮到我擦画板，别忘了",d:"今天"},
       {t:"买材料",p:"白色颜料快用完，下次补一支",d:"昨天"},
       {t:"公交",p:"去画室坐 12 路，倒数第二站下",d:"上周"}
+    ]},
+    fav:{items:[
+      {id:"f1",type:"link",t:"色彩静物调色的基本顺序",src:"美术学习网"},
+      {id:"f2",type:"img",t:"林晓寄来的小树苗",img:IMG.sprout},
+      {id:"f3",type:"link",t:"省赛报名流程和要交的材料",src:"省教育考试院"},
+      {id:"f4",type:"note",t:"画室地址：12 路倒数第二站，红铁门二楼"},
+      {id:"f5",type:"img",t:"家里的晚饭",img:IMG.dinner},
+      {id:"f6",type:"link",t:"160g 速写本哪个不透色",src:"画材测评"}
+    ]},
+    card:{items:[
+      {id:"c1",type:"coupon",t:"满 100 减 15",shop:"青竹画材",sub:"全场画材可用",exp:"有效期至 12.31",c:"#3c78d8"},
+      {id:"c2",type:"member",t:"便利店会员卡",shop:"楼下便利店",sub:"积分 326",c:"#5d7a4a"},
+      {id:"c3",type:"voucher",t:"集训减免凭证",shop:"学校代办",sub:"贫困生减免 400 元",plot:true,c:"#c95a5a"},
+      {id:"c4",type:"coupon",t:"公交次卡",shop:"临江公交",sub:"剩余 12 次",c:"#b9772e"}
     ]}
   },
   mom:{
@@ -165,9 +205,17 @@ const COMMONS = {
       {ic:"battery",c:"#5d7a4a",l:"电池",v:"正常"},
       {ic:"phone",c:"#6b7280",l:"关于手机",v:"安卓 9"}
     ]},
-    music:{song:"夫妻双双把家还",artist:"本地戏曲",disc:"🎭"},
+    music:{songs:[
+      {t:"夫妻双双把家还",a:"黄梅戏",c:IMG.oldphoto,dur:205,ly:["树上的鸟儿成双对","绿水青山带笑颜"]},
+      {t:"女驸马",a:"黄梅戏",c:IMG.market,dur:220,ly:["为救李郎离家园","谁料皇榜中状元"]},
+      {t:"小城故事",a:"邓丽君",c:IMG.city,dur:188,ly:["小城故事多","充满喜和乐"]}
+    ]},
     map:{placeholder:"临江市"},
-    shop:{orders:[{n:"老花镜",st:"已签收",p:"¥25.00"}]},
+    shop:{goods:[
+      {id:"m1",img:IMG.oldphoto,title:"防蓝光老花镜 轻便不易压鼻",price:25,old:39,sold:5600,spec:["100度","200度","300度"]},
+      {id:"m2",img:IMG.market,title:"家用不锈钢蒸锅 双层",price:69,old:99,sold:2100,spec:["26cm","28cm","30cm"]},
+      {id:"m3",img:IMG.store,title:"护腰保暖带 加绒",price:39,old:59,sold:1800,spec:["M","L","XL"]}
+    ]},
     wechat:{threads:[
       {id:"vendor",unread:0,msgs:[
         M("vendor","text","明天豆腐还是老样子，三十板，别送晚了。","摊位群"),
@@ -198,7 +246,14 @@ const COMMONS = {
       {n:"家里",c:IMG.dinner,photos:[IMG.dinner,IMG.city]},
       {n:"老照片",c:IMG.oldphoto,photos:[IMG.oldphoto]}
     ]},
-    mini:{},
+    mini:{list:[
+      {id:"grocery",n:"买菜",c:"#5d7a4a",open:"web",kind:"grocery"},
+      {id:"ledger",n:"记账本",c:"#b9772e",open:"ledger"},
+      {id:"job",n:"招工",c:"#5a6b7e",open:"web",kind:"job"},
+      {id:"health",n:"健康",c:"#c95a5a",open:"web",kind:"health"},
+      {id:"parcel",n:"快递",c:"#b9772e",open:"web",kind:"parcel"},
+      {id:"bus",n:"乘车码",c:"#3c78d8",open:"qrcode"}
+    ]},
     pay:{balance:842.3,bills:[
       {n:"进货 豆腐款",t:"今天 05:20",a:"-120.00"},
       {n:"摊位收款",t:"今天 09:15",a:"+45.50"},
@@ -208,6 +263,20 @@ const COMMONS = {
       {t:"记账",p:"今天进货120，收款45.5，先记上",d:"今天"},
       {t:"亲戚电话",p:"她姑 8 字头那串，在旧本子上",d:"昨天"},
       {t:"复诊",p:"腰要是还疼，下周去诊所看看",d:"周一"}
+    ]},
+    fav:{items:[
+      {id:"mf1",type:"link",t:"腰椎不好的人日常要注意什么",src:"健康科普"},
+      {id:"mf2",type:"link",t:"怎么跟青春期的孩子好好说话",src:"家庭教育"},
+      {id:"mf3",type:"link",t:"家常豆腐怎么做好吃",src:"家常菜大全"},
+      {id:"mf4",type:"img",t:"树树小时候",img:IMG.oldphoto},
+      {id:"mf5",type:"link",t:"超市招工，理货员几点到几点",src:"临江招聘"},
+      {id:"mf6",type:"note",t:"她姑电话，8 字头那串在旧本子上"}
+    ]},
+    card:{items:[
+      {id:"mc1",type:"member",t:"超市会员卡",shop:"华联超市",sub:"积分 1280",c:"#3c78d8"},
+      {id:"mc2",type:"voucher",t:"诊所缴费凭证",shop:"社区诊所",sub:"挂号加药费",plot:true,c:"#5a6b7e"},
+      {id:"mc3",type:"member",t:"药店会员卡",shop:"益民药店",sub:"积分 526",c:"#5d7a4a"},
+      {id:"mc4",type:"coupon",t:"摊位费收据",shop:"市场管理处",sub:"本周摊位费",c:"#b9772e"}
     ]}
   }
 };
@@ -231,20 +300,20 @@ A1:{
           after:["嗯，你先吃，饭该凉了","没事，吃完饭我陪你吐槽，我等你"],
           msgs:[
           M("linxiao","在？"),
-          M("linxiao","我妈又翻我画了，说我不务正业"),
-          M("ashu","我家也一样，姑姑刚在饭桌说职高没用"),
-          M("linxiao","大人是不是都一个样"),
-          M("ashu","懒得理她，我先吃饭")
+          M("linxiao","我妈又翻我画了，说我不务正业！"),
+          M("ashu","我家也一样，姑姑刚在饭桌说职高没用！"),
+          M("linxiao","大人是不是都一个样啊"),
+          M("ashu","懒得理她，我先吃饭啦")
         ]},
         {id:"pang",unread:1,
           quick:["知道了，不会迟到","比赛我想试试"],
           after:["那就好，明天见，别迟到","加油，我看好你，你画得真的好"],
           msgs:[
-          M("pang","明天早自习别迟到啊"),
+          M("pang","明天早自习别迟到啊！"),
           M("pang","听说马老师要选人去比赛")
         ]},
         {id:"group",unread:0,msgs:[
-          M("mom","吃饭了"),
+          M("mom","吃饭了！"),
           IM("mom",IMG.dinner),
           M("dad","回")
         ]}
@@ -258,10 +327,10 @@ A1:{
     mom:{apps:{
       wechat:{threads:[
         {id:"aunt",unread:2,msgs:[
-          M("aunt","桂琴，超市那边我给你问了，下月能面试"),
+          M("aunt","桂琴，超市那边我给你问了，下月能面试！"),
           M("aunt","女孩子稳当点好，画画能当饭吃？"),
-          M("mom","我再想想"),
-          M("aunt","你别由着娃性子来")
+          M("mom","我再想想啊"),
+          M("aunt","你别由着娃性子来！")
         ]},
         {id:"group",unread:0,msgs:[
           M("mom","吃饭了"),
@@ -290,13 +359,13 @@ A2:{
           quick:["嗯，你先睡，晚安","我也快睡了"],
           after:["晚安，做个好梦，明天又是新的一天","嗯，灯别开太亮，对眼睛不好"],
           msgs:[
-          M("linxiao","我睡了，你也别熬太晚"),
-          M("ashu","嗯")
+          M("linxiao","我睡啦，你也别熬太晚～"),
+          M("ashu","嗯，晚安")
         ]},
         {id:"pang",unread:0,msgs:[
-          M("pang","晚安"),
-          M("pang","对了，明天马老师要看速写，你带了没"),
-          M("ashu","带了，睡了")
+          M("pang","晚安！"),
+          M("pang","对了，明天马老师要看速写，你带了没？"),
+          M("ashu","带了，睡了啊")
         ]}
       ]},
       memo:{notes:[
@@ -316,7 +385,7 @@ A2:{
         {h:"腰肌劳损日常注意事项",s:"避免久站和突然弯腰，注意保暖，疼痛加重应及时就医。",u:"健康科普"}
       ]},
       wechat:{threads:[
-        {id:"aunt",unread:0,msgs:[M("aunt","你别由着娃性子来")]}
+        {id:"aunt",unread:0,msgs:[M("aunt","你别由着娃性子来！")]}
       ]}
     }}
   },
@@ -334,7 +403,7 @@ A3:{
     ashu:{apps:{
       pay:{balance:128.5,
         context:{
-          btn:"💛 给妈妈转一笔",
+          btn:"给妈妈转一笔",
           label:"转账-给妈妈",
           confirm:"转账给妈妈",
           target:"mom",
@@ -349,12 +418,12 @@ A3:{
       ]},
       wechat:{threads:[
         {id:"mom",unread:0,msgs:[
-          M("mom","起这么早干啥，回笼觉再睡会儿"),
-          M("ashu","帮你看摊啊，你一个人忙不过来")
+          M("mom","起这么早干啥？回笼觉再睡会儿"),
+          M("ashu","帮你看摊啊，你一个人忙不过来的")
         ]},
         {id:"linxiao",unread:1,msgs:[
           M("linxiao","这么早？"),
-          M("ashu","帮我妈摆摊，你继续睡")
+          M("ashu","帮我妈摆摊，你继续睡～")
         ]}
       ]},
       album:{folders:[
@@ -383,11 +452,11 @@ A3:{
       ]},
       wechat:{threads:[
         {id:"vendor",unread:3,msgs:[
-          M("liu","桂琴，今天豆腐新鲜"),
+          M("liu","桂琴，今天豆腐新鲜！"),
           M("mom","嗯，老样子"),
           M("liu","你家闺女是不是学画画的？"),
-          M("mom","是啊，老师说有天赋"),
-          M("liu","那是好事，你供她"),
+          M("mom","是啊，老师说有天赋呢"),
+          M("liu","那是好事，你得供她！"),
           M("mom","嗯，我再紧巴紧巴")
         ]}
       ]}
@@ -409,16 +478,16 @@ A4:{
           quick:["她没说话，我有点慌","有你在，我好受点"],
           after:["别慌，阿姨沉默不一定是反对，可能是在想钱的事","嗯，我一直都在，你想说的时候我都听着"],
           msgs:[
-          M("linxiao","报名表给阿姨看了吗"),
+          M("linxiao","报名表给阿姨看了吗？"),
           M("ashu","她收走了，没说话"),
           M("linxiao","……"),
           M("ashu","算了，不想说")
         ]},
         {id:"pang",unread:0,msgs:[
-          M("pang","咋了，看你不开心"),
+          M("pang","咋了？看你不开心"),
           M("pang","报名表的事？"),
           M("ashu","嗯，她收走没说话"),
-          M("pang","别急，阿姨可能就是想算算钱")
+          M("pang","别急，阿姨可能就是想算算钱呢")
         ]}
       ]},
       memo:{notes:[
@@ -440,8 +509,8 @@ A4:{
       ]},
       wechat:{threads:[
         {id:"aunt",unread:1,msgs:[
-          M("aunt","我说的没错吧，这是个无底洞"),
-          M("mom","我再算算")
+          M("aunt","我说的没错吧？这是个无底洞！"),
+          M("mom","我再算算啊")
         ]}
       ]}
     }}
@@ -463,7 +532,7 @@ A5:{
           after:["那就说定啦，周末我在车站等你","喜欢就好，那是我照着你画的小树苗画的"],
           msgs:[
           M("linxiao","周末一起去看展？"),
-          M("linxiao","新画我寄你了，注意查收")
+          M("linxiao","新画我寄你啦，注意查收～")
         ]}
       ]},
       moments:{cover:IMG.artroom,list:[
@@ -479,7 +548,7 @@ A5:{
     }},
     mom:{apps:{
       wechat:{threads:[
-        {id:"aunt",unread:1,msgs:[M("aunt","你留意着点，别让人带坏了")]}
+        {id:"aunt",unread:1,msgs:[M("aunt","你留意着点，别让人带坏了！")]}
       ]},
       browser:{history:[
         "孩子总跟网友聊天怎么办",
@@ -521,14 +590,14 @@ A6:{
           quick:["哥，钱我收下了","我会好好画，你放心"],
           after:["嗯，哥信你，你比哥有主见","家里有哥顶着呢，你专心画你的，别分心"],
           msgs:[
-          M("brother","哥就是反面教材，专业是妈他们选的，我一点不喜欢，你别学我"),
-          M("brother","这钱你拿着，别让妈知道"),
+          M("brother","哥就是反面教材，专业是妈他们选的，我一点都不喜欢，你别学哥！"),
+          M("brother","这钱你拿着，别让妈知道啊"),
           M("ashu","哥……"),
-          M("brother","收着，好好画")
+          M("brother","收着，好好画！")
         ]},
         {id:"group",unread:0,msgs:[
           M("group","[家族群]"),
-          M("brother","以前调侃职高是我不对，跟你道歉")
+          M("brother","以前调侃职高是我不对，跟你道歉！")
         ]}
       ]},
       album:{folders:[
@@ -545,8 +614,8 @@ A6:{
         {id:"dad",unread:1,msgs:[
           M("dad","钱我多接两单就有了，你别拦娃"),
           M("dad","她像你，倔"),
-          M("mom","我没拦，我就是怕"),
-          M("dad","怕啥，娃有出息是好事"),
+          M("mom","我没拦，我就是怕啊"),
+          M("dad","怕啥？娃有出息是好事"),
           M("mom","我是怕她跟我一样，吃苦")
         ]}
       ]},
@@ -581,8 +650,8 @@ A7:{
           quick:["谢谢马老师，我一定努力","给您添麻烦了"],
           after:["不用谢，你是我带过最肯下功夫的孩子之一","老师相信你，把画交给你，把心放宽"],
           msgs:[
-          M("ma","阿树，你的贫困生减免我帮你报上去了"),
-          M("ma","材料我先帮你垫一部分，别告诉别人"),
+          M("ma","阿树，你的贫困生减免我帮你报上去了！"),
+          M("ma","材料我先帮你垫一部分，别告诉别人啊"),
           IM("ma",IMG.artroom),
           M("ashu","谢谢马老师……我之前还误会您"),
           M("ma","把画画好就行，钱的事大人想办法")
@@ -593,7 +662,7 @@ A7:{
       wechat:{threads:[
         {id:"ma",unread:1,msgs:[
           M("ma","家长您好，阿树很有天赋，减免名额我在申请"),
-          M("mom","谢谢老师，给您添麻烦了")
+          M("mom","谢谢老师，给您添麻烦了！")
         ]}
       ]}
     }}
@@ -622,12 +691,12 @@ A8:{
           quick:["能被人留汤，其实挺幸福的","我也没睡，陪你聊会儿"],
           after:["嗯……被你这么一说，我好像没那么难受了","有你在，这个凌晨一点也没那么难熬，晚安啦"],
           msgs:[
-          M("linxiao","睡不着"),
-          M("linxiao","我跟你说，我妈根本不管我"),
+          M("linxiao","睡不着……"),
+          M("linxiao","我跟你说，我妈根本不管我！"),
           M("linxiao","大人都这样，你别理他们就好"),
-          M("ashu","真的吗"),
+          M("ashu","真的吗？"),
           M("linxiao","……其实她昨晚给我留了汤，是我说气话"),
-          M("linxiao","别全照我说的做，我也没想明白")
+          M("linxiao","别全照我说的做，我也没想明白呢")
         ]}
       ]},
       moments:{cover:IMG.night,list:[
@@ -639,10 +708,10 @@ A8:{
     mom:{apps:{
       wechat:{threads:[
         {id:"group",unread:1,msgs:[
-          M("aunt","我们那会儿，我想当护士，家里不让"),
+          M("aunt","我们那会儿，我想当护士，家里不让！"),
           M("aunt","现在想想，安稳也没什么不好"),
           M("mom","姐，你那时候是真想去啊"),
-          M("aunt","都过去了")
+          M("aunt","都过去了……")
         ]}
       ]},
       album:{folders:[
@@ -667,7 +736,7 @@ A9:{
           quick:["嗯，晚安","你也早点睡"],
           after:["晚安，记得盖好被子，夜里凉","嗯，明天见，一切都会好起来的"],
           msgs:[
-          M("linxiao","睡吧，明天还要早起"),
+          M("linxiao","睡吧，明天还要早起呢～"),
           M("ashu","嗯，晚安")
         ]}
       ]}
@@ -695,7 +764,7 @@ A9:{
 /* ============ A10 周六 14:00 暴雨（R9） ============ */
 A10:{
   time:"周六 14:00", battery:{ashu:28,mom:24},
-  enter:"面试两个字，成了压垮人的最后一根稻草。",
+  enter:"雨下得很大。面试两个字，谁也没再提。",
   require:{ashu:["phone","sms"],mom:["phone"]},
   switchText:"放下手机，看看另一部",
   devices:{
@@ -709,15 +778,15 @@ A10:{
       ]},
       sms:{threads:[
         {id:"mom",msgs:[
-          M("mom","你在哪"),
-          M("mom","雨大，你先躲一躲"),
+          M("mom","你在哪？？"),
+          M("mom","雨大，你先躲一躲！"),
           M("mom","妈不逼你去面试了"),
-          M("mom","你回个话行不行")
+          M("mom","你回个话行不行啊！")
         ]},
         {id:"pang",msgs:[
-          M("pang","我满街找你，你在哪"),
-          M("pang","便利店门开着，你先去那儿"),
-          M("pang","我带伞过来了，别乱跑")
+          M("pang","我满街找你，你在哪？"),
+          M("pang","便利店门开着，你先去那儿！"),
+          M("pang","我带伞过来了，别乱跑！")
         ]}
       ]},
       map:{loc:IMG.rain},
@@ -730,7 +799,7 @@ A10:{
       ]},
       sms:{threads:[
         {id:"ashu",msgs:[
-          M("mom","你在哪"),M("mom","妈不逼你了")
+          M("mom","你在哪？？"),M("mom","妈不逼你了")
         ]}
       ]},
       memo:{notes:[
@@ -758,12 +827,12 @@ A11:{
           quick:["有你这句话，我好多了","钱我先自己想办法"],
           after:["嗯，会好的，我一直都在，随时找我","好，那你先忙，需要我，一个电话我就到"],
           msgs:[
-          M("linxiao","人没事就好，别急"),
+          M("linxiao","人没事就好，别急啊～"),
           M("linxiao","阿姨会好起来的，钱我这儿也有一点"),
           M("ashu","谢谢，先不用，我再想想")
         ]},
         {id:"pang",unread:0,msgs:[
-          M("pang","需要帮忙随时说，我随时在")
+          M("pang","需要帮忙随时说，我随时在！")
         ]}
       ]},
       memo:{notes:[

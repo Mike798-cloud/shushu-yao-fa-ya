@@ -13,32 +13,55 @@ const Render = (() => {
     return a;
   }
 
+  /* 节点过场场景图映射（暗化背景） */
+  const SCENE_MAP={A1:IMG.dinner,A2:IMG.night,A3:IMG.market,A4:IMG.room,
+    A5:IMG.linxiao,A6:IMG.repair,A7:IMG.artroom,A8:IMG.night,
+    A9:IMG.sketchbook,A10:IMG.rain,A11:IMG.clinic};
+  function cutscene(node,state,onDone){
+    const wrap=el("div","cutscene");
+    const bg=SCENE_MAP[state.nodeId];
+    wrap.innerHTML=`<div class="cut-bg"${bg?` style="background-image:url('${bg}')"`:""}></div>
+      <div class="cut-veil"></div>
+      <div class="cut-inner">
+        <div class="cut-time tnum">${node.time}</div>
+        <div class="cut-line font-serif">${node.enter}</div>
+      </div>
+      <div class="cut-go"><i></i></div>`;
+    wrap.onclick=()=>{ AudioX.tap(); onDone(); };
+    return wrap;
+  }
+
   /* ---- 手机桌面 ---- */
+  const DOCK_IDS=["wechat","phone","sms","browser"];
+  function makeIcon(device,a,state,onOpen){
+    const ic=el("button","appicon");
+    ic.innerHTML=`<div class="ic">${ICONS[a.id]}</div><div class="nm">${a.n}</div>`;
+    decorate(ic,a,device,state);
+    ic.onclick=()=>{ AudioX.tap(); onOpen(a.id); };
+    return ic;
+  }
   function desktop(device, state, onOpen, onSwitch){
     const wrap=el("div","stage os-wrap");
-    const node=NODES[state.nodeId];
     const sb=statusBar(state,true);
     const desk=el("div","desktop "+(device==="mom"?"mom":""));
     const grid=el("div","appgrid");
-    APPS[device].slice(0,8).forEach(a=>{
-      const ic=el("button","appicon");
-      ic.innerHTML=`<div class="ic">${ICONS[a.id]}</div><div class="nm">${a.n}</div>`;
-      decorate(ic,a,device,state);
-      ic.onclick=()=>{ AudioX.tap(); onOpen(a.id); };
-      grid.appendChild(ic);
+    APPS[device].filter(a=>!DOCK_IDS.includes(a.id)).forEach(a=>{
+      grid.appendChild(makeIcon(device,a,state,onOpen));
     });
+    // 换设备作为网格末尾，明确可见
+    const sw=el("button","appicon");
+    sw.innerHTML=`<div class="ic">${ICONS["switch"]}</div><div class="nm">换设备</div>`;
+    sw.onclick=onSwitch; grid.appendChild(sw);
     desk.appendChild(grid);
     const dock=el("div","dock");
-    APPS[device].slice(8).forEach(a=>{
+    DOCK_IDS.forEach(id=>{
+      const a=APPS[device].find(x=>x.id===id);
       const ic=el("button","appicon");
       ic.innerHTML=`<div class="ic">${ICONS[a.id]}</div><div class="nm">${a.n}</div>`;
       decorate(ic,a,device,state);
       ic.onclick=()=>{ AudioX.tap(); onOpen(a.id); };
       dock.appendChild(ic);
     });
-    const sw=el("button","appicon");
-    sw.innerHTML=`<div class="ic">${ICONS["switch"]}</div><div class="nm">换设备</div>`;
-    sw.onclick=onSwitch; dock.appendChild(sw);
     desk.appendChild(dock);
     wrap.appendChild(sb); wrap.appendChild(desk);
     return wrap;
@@ -48,9 +71,10 @@ const Render = (() => {
     const node=NODES[state.nodeId];
     const b=node.battery[state.device];
     const sb=el("div","statusbar"+(dark?" dark":""));
+    const bars=`<svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1" ${b>20?'':'fill="#c9cdd4"'}/><rect x="4.5" y="5" width="3" height="6" rx="1" ${b>20?'':'fill="#c9cdd4"'}/><rect x="9" y="2.5" width="3" height="8.5" rx="1" ${b>20?'':'fill="#c9cdd4"'}/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>`;
     sb.innerHTML=`<span>${node.time.split(" ")[1]||"09:00"}</span>
       <div class="sb-r">
-        <span style="font-size:11px">${b>20?"5G":"⚠"}</span>
+        <span class="sig">${bars}</span><span style="font-size:11px">5G</span>
         <span class="batt"><i style="right:${100-b*0.9}%"></i></span>
         <span style="font-size:11px">${b}%</span>
       </div>`;
@@ -134,7 +158,8 @@ const Render = (() => {
     const place=(data&&data.placeholder)||"临江市 · 老城区";
     const body=el("div","map-page");
     const search=el("div","map-search");
-    search.innerHTML='<span class="ms-ic">🔍</span><span class="ms-ph">搜索地点、公交、地铁</span>';
+    search.innerHTML='<span class="ms-ic ms-svg"></span><span class="ms-ph">搜索地点、公交、地铁</span>';
+    search.querySelector(".ms-svg").innerHTML=UI_ICONS.search;
     search.onclick=()=>{ AudioX.tap(); Engine.toast("这一带你已经很熟啦"); };
     body.appendChild(search);
     const wrap=el("div","map-wrap");
@@ -149,8 +174,9 @@ const Render = (() => {
     wrap.appendChild(ctl);
     body.appendChild(wrap);
     const card=el("div","map-card");
-    card.innerHTML=`<div class="mc-pin">📍</div><div class="mc-bd"><div class="mc-n">${place}</div>
+    card.innerHTML=`<div class="mc-pin mc-pin-svg"></div><div class="mc-bd"><div class="mc-n">${place}</div>
       <div class="mc-s">已为你定位到当前位置</div></div><button class="mc-go">去这里</button>`;
+    card.querySelector(".mc-pin").innerHTML=UI_ICONS.pin;
     card.querySelector(".mc-go").onclick=()=>{ AudioX.tap(); Engine.toast("路线已规划，步行约 8 分钟"); };
     body.appendChild(card);
 
@@ -191,25 +217,617 @@ const Render = (() => {
     return wrap;
   }
 
-  /* ---- 微信 ---- */
-  function wechat(data, state, onThread){
-    const body=el("div","view pad-b wx-list");
+  /* ============ 微信：4 Tab 框架 + 内部页面 ============ */
+  const UI_ICONS={
+    mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+    face:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="0.9" fill="currentColor"/><circle cx="15" cy="10" r="0.9" fill="currentColor"/><path d="M8.5 14a4.5 4.5 0 007 0"/></svg>',
+    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4l1.5 5-2.5 2a12 12 0 005 5l2-2.5 5 1.5V20a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>',
+    hang:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c1.7 0 3.3.3 4.8.8v3.4c0 .5.5.9 1 .7l2.7-1.2c.5-.2.8-.7.8-1.2v-4c0-.6-.5-1-1-1C15.7 6.5 9 6.5 3.7 7.7c-.5 0-1 .4-1 1v4c0 .5.3 1 .8 1.2l2.7 1.2c.5.2 1-.2 1-.7V9.8C8.7 9.3 10.3 9 12 9z"/></svg>',
+    mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>',
+    speaker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>',
+    prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 6h2v12H7zM20 6v12l-9-6z"/></svg>',
+    next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6h2v12h-2zM4 6v12l9-6z"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s7-6.5 7-11a7 7 0 10-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.6-9-9c-1.2-2.7.8-5.5 3.6-5.5 1.9 0 3.3 1 3.9 2.4h3c.6-1.4 2-2.4 3.9-2.4 2.8 0 4.8 2.8 3.6 5.5-2 4.4-9 9-9 9z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    backspace:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5h13v14H8l-5-7z"/><path d="M12 10l5 5M17 10l-5 5"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/></svg>'
+  };
+  const GO=(p)=>{ Object.assign(Engine.state,p); Engine.renderCurrent(); };
+  // 微信内功能数据（节点 local 优先，兜底 COMMONS），与 wechat 会话数据区分
+  function featureData(state,key){
+    const node=NODES[state.nodeId];
+    const d=node.devices[state.device];
+    const local=d&&d.apps[key];
+    return local||(COMMONS[state.device]&&COMMONS[state.device][key])||{};
+  }
+
+  function wechat(data, state){
+    if(state.thread) return chatThread(data.threads.find(x=>x.id===state.thread),state,photo);
+    if(state.wxPage) return wxSubPage(state);
+    const wrap=el("div","stage os-wrap");
+    wrap.appendChild(statusBar(state));
+    const v=state.wxView||"chats";
+    const body=el("div","wx-main app-body");
+    if(v==="chats") body.appendChild(chatsList(data,state));
+    else if(v==="contacts") body.appendChild(contactsView(data,state));
+    else if(v==="discover") body.appendChild(discoverView(state));
+    else body.appendChild(meView(data,state));
+    wrap.appendChild(body);
+    wrap.appendChild(wxTabBar(state,v));
+    return wrap;
+  }
+
+  // PC 微信外壳：左侧一级导航 + 右侧内容，移除手机底部 Tab
+  function pcWechatShell(wx,state){
+    const box=el("div","pc-wx");
+    const nav=el("div","pc-wx-nav");
+    const inSub=!!(state.wxPage||state.thread);
+    [["chats","微信",WX_ICONS.chat],["contacts","通讯录",WX_ICONS.contacts],
+     ["discover","发现",WX_ICONS.compass],["me","我",WX_ICONS.contacts]].forEach(([id,n,ic])=>{
+      const b=el("button","pc-wxt"+(state.wxView===id&&!inSub?" active":""));
+      b.innerHTML=`<span class="pc-wxt-ic">${ic}</span><span class="pc-wxt-n">${n}</span>`;
+      b.onclick=()=>{AudioX.tap();GO({wxView:id,wxPage:null,thread:null});};
+      nav.appendChild(b);
+    });
+    const body=el("div","pc-wx-body");
+    wx.querySelector(".wx-tabbar")?.remove();
+    body.appendChild(wx);
+    box.appendChild(nav);box.appendChild(body);
+    return box;
+  }
+
+  // 一级：会话列表
+  function chatsList(data,state){
+    const box=el("div","wx-list");
+    const search=el("div","wx-search"); search.innerHTML=`<span class="wxs wxs-svg"></span>搜索`;
+    search.querySelector(".wxs-svg").innerHTML=UI_ICONS.search;
+    box.appendChild(search);
     data.threads.forEach(t=>{
       const last=t.msgs[t.msgs.length-1];
       const cell=el("button","cell");
       const av=el("div","av"); av.style.background=(C[t.id]||{c:"#888"}).c;
-      av.textContent=(C[t.id]||{w:"?"}).w;
-      cell.appendChild(av);
+      av.textContent=(C[t.id]||{w:"?"}).w; cell.appendChild(av);
       const bd=el("div","bd");
       const preview=last.t==="img"?"[图片]":last.t==="voice"?"[语音]":last.x;
       bd.innerHTML=`<div class="row1"><span class="nm">${(C[t.id]||{n:t.id}).n}</span>
-        <span class="tm">${last.d||state.clock||""}</span></div><div class="ms">${preview}</div>`;
+        <span class="tm">${last.d||""}</span></div><div class="ms">${preview}</div>`;
       cell.appendChild(bd);
       if(t.unread) cell.appendChild(el("div","unread",t.unread));
-      cell.onclick=()=>{ AudioX.tap(); onThread(t.id); };
-      body.appendChild(cell);
+      cell.onclick=()=>{ AudioX.tap(); GO({thread:t.id,wxPage:null}); };
+      box.appendChild(cell);
     });
-    return appFrame("微信",state,body);
+    return box;
+  }
+
+  // 一级：通讯录
+  function contactsView(data,state){
+    const box=el("div","contacts");
+    [["新的朋友",WX_ICONS.chat,"#fa9d3b","contact-new"],["群聊",WX_ICONS.mini,"#576b95","contact-groups"],["标签",WX_ICONS.card,"#3c9","contact-tags"],["公众号",WX_ICONS.chat,"#5a7a9c","contact-official"]].forEach(([n,ic,c,pg])=>{
+      const r=el("button","contact-row");
+      r.innerHTML=`<span class="cr-ic" style="background:${c}">${ic}</span><span class="cr-n">${n}</span><span class="cr-a">›</span>`;
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:pg}); }; box.appendChild(r);
+    });
+    const ids=data.threads.map(t=>t.id).filter((id,i,a)=>a.indexOf(id)===i);
+    let lastL="";
+    ids.forEach(id=>{
+      const nm=(C[id]||{n:id}).n, L=nm.charAt(0);
+      if(L!==lastL){ box.appendChild(el("div","contact-idx",L)); lastL=L; }
+      const r=el("button","contact-row");
+      r.innerHTML=`<span class="cr-av" style="background:${(C[id]||{c:"#888"}).c}">${(C[id]||{w:"?"}).w}</span><span class="cr-n">${nm}</span>`;
+      r.onclick=()=>{ AudioX.tap(); GO({thread:id,wxPage:null}); }; box.appendChild(r);
+    });
+    return box;
+  }
+
+  // 一级：发现
+  function discoverView(state){
+    const box=el("div","discover");
+    const rows=[
+      ["moments","朋友圈",WX_ICONS.moments,"#fa5151"],
+      ["video","视频号",WX_ICONS.video,"#fa9d3b"],
+      ["scan","扫一扫",WX_ICONS.scan,"#3c78d8"],
+      ["minis","小程序",WX_ICONS.mini,"#5a7a9c"]
+    ];
+    rows.forEach(([p,n,ic,c],i)=>{
+      const r=el("button","discover-row");
+      r.innerHTML=`<span class="dr-ic" style="background:${c}">${ic}</span><span class="dr-n">${n}</span><span class="dr-a">›</span>`;
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:p,thread:null}); };
+      box.appendChild(r);
+      if(i===0||i===2) box.appendChild(el("div","discover-gap"));
+    });
+    return box;
+  }
+
+  // 一级：我
+  function meView(data,state){
+    const box=el("div","me");
+    const prof=el("button","me-prof");
+    prof.innerHTML=`<span class="mp-av" style="background:${C[state.device].c}">${C[state.device].w}</span>
+      <span class="mp-bd"><span class="mp-n">${C[state.device].n}</span><span class="mp-id">微信号：${state.device==="ashu"?"ashu2026":"guiqin"}</span></span><span>›</span>`;
+    prof.onclick=()=>{ AudioX.tap(); GO({wxPage:"profile"}); }; box.appendChild(prof);
+    const rows=[
+      ["service","服务",WX_ICONS.service,"#3c78d8"],
+      ["fav","收藏",WX_ICONS.fav,"#5a7a9c"],
+      ["moments","朋友圈",WX_ICONS.moments,"#fa5151"],
+      ["card","卡包",WX_ICONS.card,"#fa9d3b"],
+      ["settings","设置",WX_ICONS.settings,"#7b8794"]
+    ];
+    rows.forEach(([p,n,ic,c])=>{
+      const r=el("button","discover-row");
+      r.innerHTML=`<span class="dr-ic" style="background:${c}">${ic}</span><span class="dr-n">${n}</span><span class="dr-a">›</span>`;
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:p,thread:null}); }; box.appendChild(r);
+    });
+    return box;
+  }
+
+  // 底部 Tab Bar
+  function wxTabBar(state,v){
+    const bar=el("div","wx-tabbar");
+    [["chats","微信",WX_ICONS.chat],["contacts","通讯录",WX_ICONS.contacts],["discover","发现",WX_ICONS.compass],["me","我",WX_ICONS.contacts]].forEach(([id,n,ic],i)=>{
+      const b=el("button","wxt"+(v===id?" active":""));
+      b.innerHTML=`<span class="wxt-ic">${ic}</span><span class="wxt-n">${n}</span>`;
+      b.onclick=()=>{ AudioX.tap(); GO({wxView:id,wxPage:null,thread:null}); };
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
+  /* ---- 二级页面 ---- */
+  const BACK_OF={moments:null,service:null,paycode:"service",wallet:"service",bills:"wallet",
+    minis:null,shop:"service",video:null,scan:null,fav:null,card:null,settings:null};
+  function wxSubPage(state){
+    const p=state.wxPage;
+    if(p==="moments") Engine.markWxFeature("moments");
+    if(p==="paycode"||p==="wallet"||p==="bills") Engine.markWxFeature("pay");
+    let title="",content;
+    if(p==="moments"){ return momentsPage(featureData(state,"moments"),state); }
+    if(p==="service"){ title="服务"; content=servicePage(state); }
+    else if(p==="paycode"){ title="收付款"; content=paycodePage(state); }
+    else if(p==="wallet"){ title="钱包"; content=walletPage(state); }
+    else if(p==="bills"){ title="账单"; content=billsPage(state); }
+    else if(p==="minis"){ title="小程序"; content=minisPage(state); }
+    else if(p==="shop"){ title="购物"; content=shopPage(state); }
+    else if(p.indexOf("mini:")===0){ return miniRunPage(state,p.slice(5)); }
+    else if(p.indexOf("goods:")===0){ return goodsPage(state,p.slice(6)); }
+    else if(p==="checkout"){ return checkoutPage(state); }
+    else if(p==="orderok"){ return orderOkPage(state); }
+    else if(p==="contact-new"){ title="新的朋友"; content=contactNewPage(state); }
+    else if(p==="contact-groups"){ title="群聊"; content=contactGroupsPage(state); }
+    else if(p==="contact-tags"){ title="标签"; content=contactTagsPage(state); }
+    else if(p==="contact-official"){ title="公众号"; content=contactOfficialPage(state); }
+    else if(p==="profile"){ title="个人信息"; content=profilePage(state); }
+    else if(p.indexOf("favview:")===0){ const it=favItemById(state,p.slice(8));
+      return wxShell("收藏内容",state,favViewContent(it,state),"fav"); }
+    else if(p.indexOf("cardview:")===0){ const it=cardItemById(state,p.slice(9));
+      return wxShell("卡券详情",state,cardViewContent(it,state),"card"); }
+    else { title={video:"视频号",scan:"扫一扫",fav:"收藏",card:"卡包",settings:"设置"}[p]||""; content=placeholderPage(p,state); }
+    return wxShell(title,state,content,BACK_OF[p]===undefined?null:BACK_OF[p]);
+  }
+
+  function wxShell(title,state,content,backTo){
+    const wrap=el("div","stage os-wrap");
+    wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">${title}</div><span class="act"></span>`;
+    nav.querySelector(".back").onclick=()=>{ AudioX.tap();
+      GO(backTo===null?{wxPage:null}:{wxPage:backTo}); };
+    wrap.appendChild(nav);
+    content.classList.add("app-body");
+    wrap.appendChild(content);
+    return wrap;
+  }
+
+  // 服务页
+  function servicePage(state){
+    const box=el("div","service");
+    const top=el("div","svc-grid");
+    [["paycode","收付款",WX_ICONS.paycode,"#3c78d8"],["wallet","钱包",WX_ICONS.wallet,"#5d7a4a"],
+     ["bills","账单",WX_ICONS.bill,"#b9772e"],["shop","购物",WX_ICONS.shop,"#e8823c"]].forEach(([p,n,ic,c])=>{
+      const b=el("button","svc-item");
+      b.innerHTML=`<span class="svc-ic" style="background:${c}">${ic}</span><span class="svc-n">${n}</span>`;
+      b.onclick=()=>{ AudioX.tap(); GO({wxPage:p}); }; top.appendChild(b);
+    });
+    box.appendChild(top);
+    const mini=el("div","svc-mini");
+    mini.appendChild(el("div","svc-title","最近使用"));
+    const md=featureData(state,"mini");
+    (md.list||[]).slice(0,4).forEach(m=>{
+      const b=el("button","svc-item");
+      b.innerHTML=`<span class="svc-ic" style="background:${m.c}">${WX_ICONS.mini}</span><span class="svc-n">${m.n}</span>`;
+      b.onclick=()=>{ AudioX.tap(); GO({wxPage:"mini:"+m.id}); }; mini.appendChild(b);
+    });
+    box.appendChild(mini);
+    return box;
+  }
+
+  // 收付款：条形码 + 二维码
+  function paycodePage(state){
+    const box=el("div","paycode");
+    box.innerHTML=`<div class="pc-amt">¥ <span>0.00</span></div>
+      <div class="pc-barcode"><div class="bars-lines"></div><div class="pc-num">${barcodeNum()}</div></div>
+      <div class="pc-qr"><div class="qr-grid">${qrCells()}</div></div>
+      <div class="pc-tip">请向商家出示付款码</div>`;
+    return box;
+  }
+  function barcodeNum(){ let s=""; for(let i=0;i<18;i++) s+=Math.floor(Math.random()*10); return s; }
+  function qrCells(){ let h=""; for(let i=0;i<196;i++) h+=`<i class="${Math.random()>0.52?"on":""}"></i>`; return h; }
+
+  // 钱包
+  function walletPage(state){
+    const box=el("div","wallet");
+    const pay=payDataOf(state);
+    const card=el("button","wallet-card");
+    card.innerHTML=`<div class="wc-l">零钱</div><div class="wc-r">¥${(pay.balance||0).toFixed(2)} ›</div>`;
+    card.onclick=()=>{ AudioX.tap(); GO({wxPage:"bills"}); }; box.appendChild(card);
+    [["bills","账单",WX_ICONS.bill],["银行卡",WX_ICONS.card,"bank"],["card","卡包",WX_ICONS.card]].forEach(([p,n,ic])=>{
+      const r=el("button","wallet-row");
+      r.innerHTML=`<span class="wr-ic">${ic}</span><span class="wr-n">${n}</span><span class="wr-a">›</span>`;
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:p==="银行卡"?"card":p}); }; box.appendChild(r);
+    });
+    return box;
+  }
+
+  // 账单（三色）
+  function billsPage(state){
+    const box=el("div","bills");
+    const pay=payDataOf(state);
+    (pay.bills||[]).forEach(b=>{
+      const neg=String(b.a).indexOf("-")===0, pos=String(b.a).indexOf("+")===0;
+      const r=el("div","bill-row");
+      r.innerHTML=`<div class="bl-l"><div class="bl-n">${b.n}</div><div class="bl-t">${b.t}</div></div>
+        <div class="bl-a ${neg?"out":pos?"in":"neutral"}">${b.a}</div>`;
+      box.appendChild(r);
+    });
+    return box;
+  }
+
+  // 小程序列表
+  function minisPage(state){
+    const box=el("div","minis");
+    box.appendChild(el("div","svc-title","最近使用"));
+    const grid=el("div","mini-grid");
+    const md=featureData(state,"mini");
+    (md.list||[]).forEach(m=>{
+      const b=el("button","mini-app");
+      b.innerHTML=`<span class="ma-ic" style="background:${m.c}">${WX_ICONS.mini}</span><span class="ma-n">${m.n}</span>`;
+      b.onclick=()=>{ AudioX.tap(); GO({wxPage:"mini:"+m.id}); }; grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    return box;
+  }
+
+  // 小程序运行页（带微信胶囊）
+  function miniRunPage(state,id){
+    const md=featureData(state,"mini");
+    const m=(md.list||[]).find(x=>x.id===id);
+    if(!m) return wxShell("小程序",state,minisPage(state),null);
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const cap=el("div","mini-cap");
+    cap.innerHTML=`<button class="mc-dot">•••</button><button class="mc-circle">○</button>`;
+    cap.querySelector(".mc-circle").onclick=()=>{ AudioX.tap(); GO({wxPage:"minis"}); };
+    wrap.appendChild(cap);
+    const root=el("div","mini-run app-body");
+    const head=el("div","mr-head");
+    head.innerHTML=`<span class="mr-ic" style="background:${m.c}">${WX_ICONS.mini}</span><span>${m.n}</span>`;
+    root.appendChild(head);
+    root.appendChild(miniContent(m,state));
+    wrap.appendChild(root);
+    return wrap;
+  }
+  function miniContent(m,state){
+    const box=el("div","mr-body");
+    if(m.open==="qrcode"){
+      box.innerHTML=`<div class="mr-qr"><div class="qr-grid">${qrCells()}</div><div class="mr-tip">乘车码 · 扫码乘车</div></div>`;
+    } else if(m.open==="ledger"){
+      const pay=payDataOf(state);
+      (pay.bills||[]).forEach(b=>{
+        const r=el("div","bill-row");
+        r.innerHTML=`<div class="bl-l"><div class="bl-n">${b.n}</div><div class="bl-t">${b.t}</div></div><div class="bl-a">${b.a}</div>`;
+        box.appendChild(r);
+      });
+    } else {
+      box.appendChild(miniWebContent(m,state));
+    }
+    return box;
+  }
+  // web 类小程序：按 kind 渲染真实拟真界面
+  function miniWebContent(m,state){
+    const box=el("div","mw-wrap");
+    const kind=m.kind;
+    if(kind==="grocery"){
+      const goods=[
+        {img:IMG.market,t:"嫩豆腐 一块",p:3.5},{img:IMG.store,t:"青菜 一把",p:2.8},
+        {img:IMG.money,t:"鸡蛋 10 个",p:9.9},{img:IMG.market,t:"豆制品 拼盘",p:6}];
+      goods.forEach(g=>{ const r=el("div","mw-goods");
+        r.innerHTML=`<img src="${g.img}"><div class="mwg-bd"><div class="mwg-t">${g.t}</div><div class="mwg-p tnum">¥${g.p}</div></div><button class="mwg-add">＋</button>`;
+        r.querySelector(".mwg-add").onclick=()=>{ AudioX.tap(); Engine.toast("已加入菜篮"); };
+        box.appendChild(r); });
+    } else if(kind==="parcel"){
+      box.innerHTML=`<div class="mw-search"><input placeholder="输入单号查询" readonly><button>查询</button></div>`;
+      const list=[{n:"SF2617",s:"已签收",t:"驿站代取",on:true},{n:"YT8842",s:"运输中",t:"预计明天送达"},{n:"ZT0531",s:"已揽收",t:"画材店发出"}];
+      list.forEach(x=>{ const r=el("div","mw-parcel");
+        r.innerHTML=`<div class="mwp-dot ${x.on?"on":""}"></div><div class="mwp-bd"><div class="mwp-n tnum">${x.n}</div><div class="mwp-s">${x.s} · ${x.t}</div></div>`;
+        box.appendChild(r); });
+    } else if(kind==="health"){
+      box.innerHTML=`<div class="mw-hero"><div class="mwh-ring"><span class="tnum">6823</span><small>步</small></div><div class="mwh-tip">今日步数</div></div>`;
+      const cards=[{t:"心率",v:"72",u:"次/分"},{t:"睡眠",v:"6.5",u:"小时"},{t:"久坐提醒",v:"3",u:"次"}];
+      cards.forEach(c=>{ const r=el("div","mw-hcard");
+        r.innerHTML=`<span>${c.t}</span><b class="tnum">${c.v}</b><small>${c.u}</small>`; box.appendChild(r); });
+    } else if(kind==="job"){
+      const jobs=[{t:"超市理货员",p:"3500-4000",tm:"早班 6:00-14:00"},{t:"食堂帮工",p:"3000-3500",tm:"包午饭"},{t:"仓库分拣",p:"计件",tm:"时间灵活"}];
+      jobs.forEach(j=>{ const r=el("button","mw-job");
+        r.innerHTML=`<div class="mwj-t">${j.t}</div><div class="mwj-p tnum">¥${j.p}</div><div class="mwj-tm">${j.tm}</div>`;
+        r.onclick=()=>{ AudioX.tap(); Engine.toast("已查看联系方式"); }; box.appendChild(r); });
+    } else if(kind==="draw"){
+      box.appendChild(el("div","mw-draw-t","作品流"));
+      const grid=el("div","mw-draw-grid");
+      [IMG.sprout,IMG.sketchbook,IMG.artroom,IMG.linxiao,IMG.exhibit,IMG.sprout].forEach(im=>{
+        const b=el("button","mwd-cell"); b.innerHTML=`<img src="${im}">`;
+        b.onclick=()=>{ AudioX.tap(); Engine.toast("打开作品"); }; grid.appendChild(b); });
+      box.appendChild(grid);
+    } else {
+      box.innerHTML=`<div class="mr-empty">${m.n}</div>`;
+    }
+    return box;
+  }
+
+  /* ---- 购物电商链路 ---- */
+  function shopDataOf(state){
+    const node=NODES[state.nodeId];
+    const local=node.devices[state.device]&&node.devices[state.device].apps.shop;
+    return local||(COMMONS[state.device]&&COMMONS[state.device].shop)||{goods:[]};
+  }
+  function addrOf(state){
+    return state.addr||(state.addr={n:state.device==="ashu"?"李树":"周桂琴",
+      ph:"138****"+(state.device==="ashu"?"6172":"3271"),
+      a:"临江市 建设小区 3 栋 2 单元 501"});
+  }
+  function shopPage(state){
+    const box=el("div","shop-list");
+    const sd=shopDataOf(state);
+    (sd.goods||[]).forEach(g=>{
+      const r=el("button","goods-cell");
+      r.innerHTML=`<img class="gc-img" src="${g.img}"><div class="gc-bd">
+        <div class="gc-t">${g.title}</div>
+        <div class="gc-sold">已售 ${g.sold}</div>
+        <div class="gc-price"><span class="gp">¥${g.price}</span><span class="go">¥${g.old}</span></div></div>`;
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:"goods:"+g.id,buySpec:null,buyQty:1}); };
+      box.appendChild(r);
+    });
+    return box;
+  }
+  function goodsPage(state,id){
+    const g=(shopDataOf(state).goods||[]).find(x=>x.id===id);
+    if(!g) return wxShell("购物",state,shopPage(state),"service");
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">商品详情</div><span class="act">⋯</span>`;
+    nav.querySelector(".back").onclick=()=>{ AudioX.tap(); GO({wxPage:"shop"}); };
+    wrap.appendChild(nav);
+    const root=el("div","goods-detail app-body");
+    const big=el("img","gd-img"); big.src=g.img; root.appendChild(big);
+    const info=el("div","gd-info");
+    info.innerHTML=`<div class="gd-price"><span class="gp-big">¥${g.price}</span><span class="go">¥${g.old}</span>
+      <span class="gd-sold">已售 ${g.sold}</span></div><div class="gd-title">${g.title}</div>`;
+    root.appendChild(info);
+    const spec=el("div","gd-spec");
+    spec.appendChild(el("div","gd-label","选择规格"));
+    const sw=el("div","spec-wrap");
+    g.spec.forEach(s=>{
+      const b=el("button","spec-opt"+((state.buySpec||g.spec[0])===s?" on":""));
+      b.textContent=s; b.onclick=()=>{ AudioX.tap(); GO({buySpec:s}); }; sw.appendChild(b);
+    });
+    spec.appendChild(sw); root.appendChild(spec);
+    const qty=el("div","gd-qty");
+    qty.innerHTML=`<span class="gd-label">数量</span><span class="qty-ctl">
+      <button class="q-btn">−</button><span class="q-num">${state.buyQty||1}</span><button class="q-btn">＋</button></span>`;
+    const qn=qty.querySelector(".q-num");
+    qty.querySelectorAll(".q-btn")[0].onclick=()=>{ if((state.buyQty||1)>1) GO({buyQty:(state.buyQty||1)-1}); };
+    qty.querySelectorAll(".q-btn")[1].onclick=()=>GO({buyQty:(state.buyQty||1)+1});
+    root.appendChild(qty);
+    const foot=el("div","gd-foot");
+    foot.innerHTML=`<button class="gf-cart">加入购物车</button><button class="gf-buy">立即购买</button>`;
+    const chosen=state.buySpec||g.spec[0];
+    foot.querySelector(".gf-cart").onclick=()=>{ AudioX.tap(); Engine.toast("已加入购物车"); };
+    foot.querySelector(".gf-buy").onclick=()=>{ AudioX.tap(); GO({wxPage:"checkout",buyGoods:g.id,buySpec:chosen}); };
+    root.appendChild(foot);
+    wrap.appendChild(root);
+    return wrap;
+  }
+  function checkoutPage(state){
+    const g=(shopDataOf(state).goods||[]).find(x=>x.id===state.buyGoods);
+    if(!g) return wxShell("购物",state,shopPage(state),"service");
+    const spec=state.buySpec||g.spec[0], qty=state.buyQty||1, total=(g.price*qty);
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">确认订单</div>`;
+    nav.querySelector(".back").onclick=()=>{ AudioX.tap(); GO({wxPage:"goods:"+g.id}); };
+    wrap.appendChild(nav);
+    const root=el("div","checkout app-body");
+    const ad=addrOf(state);
+    const addr=el("div","co-addr");
+    addr.innerHTML=`<div class="ca-n">${ad.n} ${ad.ph}</div><div class="ca-a">${ad.a}</div><span class="ca-a2">›</span>`;
+    root.appendChild(addr);
+    const item=el("div","co-item");
+    item.innerHTML=`<img src="${g.img}"><div class="ci-bd"><div class="ci-t">${g.title}</div>
+      <div class="ci-spec">${spec} × ${qty}</div><div class="ci-p">¥${g.price}</div></div>`;
+    root.appendChild(item);
+    const sum=el("div","co-sum");
+    sum.innerHTML=`<span>合计</span><span class="cs-total">¥${total.toFixed(2)}</span>`;
+    root.appendChild(sum);
+    const pay=el("button","co-pay");
+    pay.innerHTML=`<span>微信支付</span><span class="cp-a">›</span>`;
+    pay.onclick=()=>wechatPayModal(state,total,()=>{
+      if(!state.shopOrders) state.shopOrders=[];
+      state.shopOrders.unshift({t:g.title,spec,qty,total:total.toFixed(2),st:"待收货"});
+      GO({wxPage:"orderok"});
+    });
+    root.appendChild(pay);
+    const submit=el("button","co-submit"); submit.textContent="提交订单";
+    submit.onclick=()=>pay.click();
+    root.appendChild(submit);
+    wrap.appendChild(root);
+    return wrap;
+  }
+  function wechatPayModal(state,amt,onOk){
+    Render.modal("请输入支付密码",`<div style="text-align:center;font-size:22px;font-weight:600;margin:6px 0">¥${amt.toFixed(2)}</div>
+      <div class="pwd-box">${[0,1,2,3,4,5].map(()=>'<i></i>').join("")}</div>`,[
+      {text:"取消",cancel:true},
+      {text:"确认支付",primary:true,onClick:()=>{ AudioX.pay(); setTimeout(onOk,120); }}
+    ]);
+  }
+  function orderOkPage(state){
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    nav.innerHTML=`<div class="ttl">支付结果</div>`; wrap.appendChild(nav);
+    const root=el("div","order-ok app-body");
+    root.innerHTML=`<div class="ok-ic ok-ic-svg"></div><div class="ok-t">支付成功</div>`;
+    root.querySelector(".ok-ic").innerHTML=UI_ICONS.check;
+    const od=el("div","ok-orders");
+    (state.shopOrders||[]).forEach(o=>{
+      const r=el("div","ok-order");
+      r.innerHTML=`<div class="oo-t">${o.t}</div><div class="oo-s">${o.spec} × ${o.qty}</div>
+        <div class="oo-r">¥${o.total} <span>${o.st}</span></div>`; od.appendChild(r);
+    });
+    root.appendChild(od);
+    const b=el("button","co-submit"); b.textContent="完成";
+    b.onclick=()=>{ AudioX.tap(); GO({wxPage:"shop"}); }; root.appendChild(b);
+    wrap.appendChild(root);
+    return wrap;
+  }
+  function placeholderPage(p,state){
+    if(p==="scan") return scanView();
+    if(p==="settings") return wxSettingsView();
+    if(p==="fav") return favPage(state);
+    if(p==="card") return cardPage(state);
+    const box=el("div","empty-state");
+    box.innerHTML=`<div class="es-ic">${WX_ICONS.video}</div><div class="es-tx">暂时没有推荐</div>`;
+    return box;
+  }
+  // 收藏：真实收藏列表（链接 / 图片 / 笔记）
+  function favPage(state){
+    const box=el("div","fav-page");
+    const d=featureData(state,"fav");
+    (d.items||[]).forEach(it=>{
+      const r=el("button","fav-cell fav-"+it.type);
+      if(it.type==="img"){
+        r.innerHTML=`<img class="fc-img" src="${it.img}"><div class="fc-bd"><div class="fc-t">${it.t}</div><div class="fc-sub">图片</div></div>`;
+      } else if(it.type==="note"){
+        r.innerHTML=`<span class="fc-ic" style="background:#5d7a4a">${WX_ICONS.fav}</span><div class="fc-bd"><div class="fc-t">${it.t}</div><div class="fc-sub">笔记</div></div>`;
+      } else {
+        r.innerHTML=`<span class="fc-ic" style="background:#576b95">${WX_ICONS.chat}</span><div class="fc-bd"><div class="fc-t">${it.t}</div><div class="fc-sub">${it.src||"链接"}</div></div>`;
+      }
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:"favview:"+it.id}); };
+      box.appendChild(r);
+    });
+    return box;
+  }
+  function favViewContent(it,state){
+    const root=el("div","fav-detail");
+    if(it.type==="img"){ root.innerHTML=`<img class="fd-img" src="${it.img}"><div class="fd-cap">${it.t}</div>`; }
+    else if(it.type==="note"){ root.innerHTML=`<div class="fd-note font-kai">${it.t}</div>`; }
+    else { root.innerHTML=`<div class="fd-link"><div class="fl-t font-serif">${it.t}</div><div class="fl-src">${it.src||""}</div><div class="fl-body">内容已缓存，可离线查看。这是你收藏时保存的版本。</div></div>`; }
+    return root;
+  }
+  function favItemById(state,id){
+    const d=featureData(state,"fav"); return (d.items||[]).find(x=>x.id===id);
+  }
+  // 卡包：会员卡 / 优惠券 / 票券
+  function cardPage(state){
+    const box=el("div","card-page");
+    const d=featureData(state,"card");
+    (d.items||[]).forEach(it=>{
+      const r=el("button","card-cell");
+      const tag={coupon:"优惠券",member:"会员卡",voucher:"票券"}[it.type]||"卡券";
+      r.innerHTML=`<div class="cc-left" style="background:${it.c}"><div class="cc-tag">${tag}</div><div class="cc-t">${it.t}</div></div>
+        <div class="cc-bd"><div class="cc-shop">${it.shop}</div><div class="cc-sub">${it.sub||""}</div>${it.plot?'<div class="cc-plot">剧情</div>':""}</div>`;
+      r.onclick=()=>{ AudioX.tap(); GO({wxPage:"cardview:"+it.id}); };
+      box.appendChild(r);
+    });
+    return box;
+  }
+  function cardViewContent(it,state){
+    const root=el("div","card-detail");
+    root.innerHTML=`<div class="cd-card" style="background:${it.c}"><div class="cd-t">${it.t}</div><div class="cd-shop">${it.shop}</div></div>
+      <div class="cd-rows"><div class="cdr"><span>说明</span><span>${it.sub||""}</span></div>
+      <div class="cdr"><span>名称</span><span>${it.shop}</span></div></div>
+      <button class="cd-use primary-btn">出示卡券</button>`;
+    root.querySelector(".cd-use").onclick=()=>{ AudioX.tap(); Engine.toast("已出示，等待商家确认"); };
+    return root;
+  }
+  function cardItemById(state,id){
+    const d=featureData(state,"card"); return (d.items||[]).find(x=>x.id===id);
+  }
+  // 扫一扫：模拟相机取景框
+  function contactNewPage(state){
+    const box=el("div","ct-list");
+    const w=state.device==="ashu"?{n:"马老师",w:"马",c:"#3c5a78",tip:"我是马老师"}:{n:"老周",w:"周",c:"#5a6b5a",tip:"摊位老周"};
+    const r=el("div","ct-new");
+    const btn=state.contactAccepted
+      ?`<button class="ct-accept done" disabled>已添加</button>`
+      :`<button class="ct-accept">接受</button>`;
+    r.innerHTML=`<span class="ct-av" style="background:${w.c}">${w.w}</span><div class="ct-bd"><div class="ct-n">${w.n}</div><div class="ct-tip">${w.tip}</div></div>${btn}`;
+    const ab=r.querySelector(".ct-accept");
+    if(ab) ab.onclick=()=>{ AudioX.tap(); state.contactAccepted=true; Engine.renderCurrent(); Engine.toast("已添加"); };
+    box.appendChild(r); return box;
+  }
+  function contactGroupsPage(state){
+    const box=el("div","ct-list");
+    (state.device==="ashu"?["一家人","班级群","画室集训群"]:["一家人","摊位群","老姐妹群"]).forEach(g=>{
+      const r=el("button","ct-row");
+      r.innerHTML=`<span class="ct-av" style="background:#576b95">${g.charAt(0)}</span><span class="ct-n">${g}</span>`;
+      r.onclick=()=>AudioX.tap(); box.appendChild(r); });
+    return box;
+  }
+  function contactTagsPage(state){
+    const box=el("div","ct-list");
+    (state.device==="ashu"?["画画","同学","家人"]:["亲戚","摊位","家里"]).forEach((t,i)=>{
+      const r=el("button","ct-row");
+      r.innerHTML=`<span class="ct-tag">#</span><span class="ct-n">${t}</span><span class="ct-cnt tnum">${2+i}</span>`;
+      r.onclick=()=>AudioX.tap(); box.appendChild(r); });
+    return box;
+  }
+  function contactOfficialPage(state){
+    const box=el("div","ct-list");
+    (state.device==="ashu"?[{n:"美术高考",c:"#3c78d8",w:"美"},{n:"色彩教程",c:"#5d7a4a",w:"色"},{n:"画材测评",c:"#8a6a3c",w:"画"}]:[{n:"健康科普",c:"#c95a5a",w:"健"},{n:"家常菜",c:"#5d7a4a",w:"家"},{n:"临江招聘",c:"#576b95",w:"招"}]).forEach(s=>{
+      const r=el("button","ct-row");
+      r.innerHTML=`<span class="ct-av" style="background:${s.c}">${s.w}</span><div class="ct-bd"><div class="ct-n">${s.n}</div><div class="ct-tip">订阅号</div></div>`;
+      r.onclick=()=>AudioX.tap(); box.appendChild(r); });
+    return box;
+  }
+  function profilePage(state){
+    const isA=state.device==="ashu", info=C[state.device];
+    const box=el("div","profile");
+    box.innerHTML=`<div class="pf-top"><span class="pf-av" style="background:${info.c}">${info.w}</span><div class="pf-bd"><div class="pf-n">${info.n}</div><div class="pf-id">微信号：${isA?"ashu2026":"guiqin"}</div></div></div>`;
+    [["头像",""],["名字",info.n],["我的地址","建设小区 3 栋"],["二维码名片",""],["更多信息",""]].forEach(([t,v])=>{
+      const r=el("button","pf-row");
+      r.innerHTML=`<span>${t}</span><span class="pf-v">${v?v+" ›":"›"}</span>`;
+      r.onclick=()=>AudioX.tap(); box.appendChild(r); });
+    return box;
+  }
+  function scanView(){
+    const box=el("div","scan-view");
+    box.innerHTML=`<div class="scan-frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+      <div class="scan-line"></div></div><div class="scan-tip">将二维码 / 条码放入框内，即可自动扫描</div>`;
+    return box;
+  }
+  // 微信设置：真实设置列表
+  function wxSettingsView(){
+    const box=el("div","wx-settings");
+    const list=el("div","wxset-list");
+    ["账号与安全","新消息通知","隐私","通用","帮助与反馈","关于微信"].forEach(r=>{
+      const b=el("button","wxset-row");
+      b.innerHTML=`<span>${r}</span><span class="wxset-a">›</span>`;
+      b.onclick=()=>AudioX.tap(); list.appendChild(b);
+    });
+    box.appendChild(list);
+    return box;
   }
 
   function chatThread(thread, state, onPhoto){
@@ -237,7 +855,7 @@ const Render = (() => {
     if(thread.typing){ const t=el("div","typing"); t.innerHTML=`<div class="tb"><i></i><i></i><i></i></div>`; scroll.appendChild(t); }
     body.appendChild(scroll);
     const input=el("div","chat-input");
-    input.innerHTML=`<span class="ib">🎤</span><div class="field">点这里回复…</div><span class="ib">😊</span><span class="ib">＋</span>`;
+    input.innerHTML=`<span class="ib ib-svg">${UI_ICONS.mic}</span><div class="field">点这里回复…</div><span class="ib ib-svg">${UI_ICONS.face}</span><span class="ib ib-svg">${UI_ICONS.plus}</span>`;
     input.querySelector(".field").onclick=()=>replyMenu(thread,state,rk);
     body.appendChild(input);
     const wrap=el("div","stage os-wrap");
@@ -245,7 +863,7 @@ const Render = (() => {
     const nav=el("div","navbar");
     const name=(C[thread.id]||{n:thread.id}).n;
     nav.innerHTML=`<button class="back">‹</button><div class="ttl">${name}</div><span class="act">…</span>`;
-    nav.querySelector(".back").onclick=state._back;
+    nav.querySelector(".back").onclick=()=>{ AudioX.tap(); GO({thread:null,wxPage:null}); };
     body.classList.add("app-body");
     wrap.appendChild(nav); wrap.appendChild(body);
     return wrap;
@@ -283,7 +901,7 @@ const Render = (() => {
     const send=x=>{ playerSend(thread,state,rk,x); mask.remove(); Engine.renderCurrent(); };
     const opts=(thread.quick&&thread.quick.length)?thread.quick:["嗯，知道了","好的","晚点再说"];
     opts.forEach(o=>{ const b=el("button","reply-opt"); b.textContent=o; b.onclick=()=>send(o); sheet.appendChild(b); });
-    const kb=el("button","reply-opt"); kb.textContent="⌨️ 自己输入";
+    const kb=el("button","reply-opt"); kb.textContent="自己输入";
     kb.onclick=()=>{ mask.remove(); customReply(thread,state,rk); }; sheet.appendChild(kb);
     mask.appendChild(sheet); document.body.appendChild(mask);
     mask.onclick=e=>{ if(e.target===mask) mask.remove(); };
@@ -364,12 +982,16 @@ const Render = (() => {
     return v;
   }
 
-  /* ---- 朋友圈 ---- */
-  function moments(data,state,onPhoto){
+  /* ---- 朋友圈（微信内页） ---- */
+  function momentsPage(data,state){
     const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
     const nav=el("div","navbar");
-    nav.innerHTML=`<button class="back">‹</button><div class="ttl">朋友圈</div><span class="act">📷</span>`;
-    nav.querySelector(".back").onclick=state._back; wrap.appendChild(nav);
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">朋友圈</div><span class="act act-svg"></span>`;
+    nav.querySelector(".act").innerHTML=WX_ICONS.camera;
+    nav.querySelector(".act svg").style.width="22px";
+    nav.querySelector(".act svg").style.height="22px";
+    nav.querySelector(".back").onclick=()=>{ AudioX.tap(); GO({wxPage:null,wxView:"discover"}); };
+    wrap.appendChild(nav);
     const root=el("div","moments");
     const cover=el("div","moment-cover");
     cover.innerHTML=`<img src="${data.cover}"><div class="me-tag"><span>${C[state.device].n}</span><img src="${IMG.phoneAshu}"></div>`;
@@ -386,7 +1008,7 @@ const Render = (() => {
       bd.innerHTML=`<div class="mname">${C[mo.who].n}</div><div class="mtext">${mo.text||""}</div>`;
       if(mo.imgs){
         const g=el("div","mimgs n"+mo.imgs.length);
-        mo.imgs.forEach(s=>{ const im=el("img"); im.src=s; im.onclick=()=>onPhoto(s); g.appendChild(im); });
+        mo.imgs.forEach(s=>{ const im=el("img"); im.src=s; im.onclick=()=>photo(s); g.appendChild(im); });
         bd.appendChild(g);
       }
       const ft=el("div","mfoot");
@@ -398,7 +1020,8 @@ const Render = (() => {
       const comments=[...(mo.comments||[]), ...st.my.map(x=>({f:state.device,x}))];
       if(likes.length||comments.length){
         const lk=el("div","likebox");
-        if(likes.length) lk.innerHTML=`<span class="lk">♥</span>${likes.map(x=>C[x].n).join("，")}`;
+        if(likes.length) lk.innerHTML=`<span class="lk lk-svg"></span>${likes.map(x=>C[x].n).join("，")}`;
+        if(likes.length) lk.querySelector(".lk").innerHTML=UI_ICONS.heart;
         comments.forEach(c=>{ const cc=el("div"); cc.style.marginTop="4px";
           cc.innerHTML=`<b style="color:#576b95">${C[c.f].n}：</b>${c.x}`; lk.appendChild(cc); });
         bd.appendChild(lk);
@@ -465,8 +1088,8 @@ const Render = (() => {
     const list=el("div","album-folders");
     if(locked){
       const r=el("button","lock-row");
-      r.innerHTML=`<div class="li">🔒</div><div class="fb"><div class="fn">${locked.name}</div><div class="fc">${locked.hint}</div></div>`;
-      r.onclick=locked.canUnlock?onUnlock:()=>{ AudioX.tap(); Engine.toast("现在还打不开，也许以后会有线索"); };
+      r.innerHTML=`<div class="li li-svg">${UI_ICONS.lock}</div><div class="fb"><div class="fn">${locked.name}</div><div class="fc">${locked.hint}</div></div>`;
+      r.onclick=onUnlock;
       list.appendChild(r);
     }
     data.folders.forEach(f=>{
@@ -494,42 +1117,271 @@ const Render = (() => {
     Engine.mount(wrap);
   }
 
-  /* ---- 通用：支付/浏览器/备忘/电话/短信/小程序/设置/音乐/地图/购物 ---- */
+  /* ============ 电话：拨号 / 通话记录 / 联系人 + 系统通话页 ============ */
+  function vibrate(state){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
+  function phoneApp(data,state){
+    if(state.calling) return callScreen(state);
+    const tab=state.phoneTab||"keypad";
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const body=el("div","phone-body app-body");
+    if(tab==="keypad") body.appendChild(keypadView(data,state));
+    else if(tab==="recents") body.appendChild(recentsView(data,state));
+    else body.appendChild(phoneContacts(data,state));
+    wrap.appendChild(body);
+    wrap.appendChild(phoneTabBar(state,tab));
+    return wrap;
+  }
+  const KEYS=[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],
+    ["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
+  function keypadView(data,state){
+    const box=el("div","keypad");
+    const disp=el("div","dial-display");
+    disp.innerHTML=`<span class="dn">${state.dialNum||""}</span>`;
+    box.appendChild(disp);
+    const grid=el("div","key-grid");
+    KEYS.forEach(([k,sub])=>{
+      const b=el("button","key");
+      b.innerHTML=`<span class="k-n">${k}</span><span class="k-s">${sub}</span>`;
+      b.onclick=()=>{ AudioX.tap(); vibrate(state); GO({dialNum:(state.dialNum||"")+k}); };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    const ctl=el("div","dial-ctl");
+    const call=el("button","dial-call"); call.innerHTML=UI_ICONS.phone;
+    call.onclick=()=>startCall(state,(state.dialNum||"").trim()||"未知号码");
+    const del=el("button","dial-del"); del.innerHTML=UI_ICONS.backspace;
+    del.onclick=()=>GO({dialNum:(state.dialNum||"").slice(0,-1)});
+    ctl.appendChild(el("span")); ctl.appendChild(call); ctl.appendChild(del);
+    box.appendChild(ctl);
+    return box;
+  }
+  function recentsView(data,state){
+    const box=el("div","recents");
+    (data.calls||[]).forEach(c=>{
+      const r=el("button","recent-row"+(c.missed?" missed":""));
+      const dir=c.type.indexOf("呼入")>=0?"来电":c.type.indexOf("去电")>=0?"去电":c.type;
+      r.innerHTML=`<span class="rr-ic">${UI_ICONS.phone}</span>
+        <span class="rr-bd"><span class="rr-n">${c.n}</span>
+        <span class="rr-t">${dir} · ${c.t}</span></span><span class="rr-a">ⓘ</span>`;
+      r.onclick=()=>{ AudioX.tap(); startCall(state,c.n); };
+      box.appendChild(r);
+    });
+    return box;
+  }
+  function phoneContacts(data,state){
+    const box=el("div","recents");
+    const names=(data.calls||[]).map(c=>c.n).filter((n,i,a)=>a.indexOf(n)===i);
+    names.forEach(n=>{
+      const r=el("button","recent-row");
+      r.innerHTML=`<span class="rr-av" style="background:${(C[n]||{c:"#888"}).c}">${(C[n]||{w:"?"}).w||n.charAt(0)}</span>
+        <span class="rr-bd"><span class="rr-n">${n}</span></span><span class="rr-a">ⓘ</span>`;
+      r.onclick=()=>{ AudioX.tap(); startCall(state,n); }; box.appendChild(r);
+    });
+    return box;
+  }
+  function phoneTabBar(state,tab){
+    const bar=el("div","phone-tabbar");
+    [["contacts","联系人"],["keypad","拨号"],["recents","通话记录"]].forEach(([id,n])=>{
+      const b=el("button","ptb"+(tab===id?" active":"")); b.textContent=n;
+      b.onclick=()=>{ AudioX.tap(); GO({phoneTab:id}); }; bar.appendChild(b);
+    });
+    return bar;
+  }
+  function startCall(state,who){
+    AudioX.tap(); vibrate(state);
+    GO({calling:{n:who,sec:0,started:false},dialNum:""});
+  }
+  function callScreen(state){
+    const c=state.calling;
+    const wrap=el("div","call-screen");
+    const info=(C[c.n]||{c:"#3c78d8",w:c.n.charAt(0)});
+    wrap.innerHTML=`<div class="cs-av" style="background:${info.c}">${info.w||c.n.charAt(0)}</div>
+      <div class="cs-n">${c.n}</div><div class="cs-status">${c.started?fmtSec(c.sec):"正在呼叫…"}</div>`;
+    const ctl=el("div","cs-ctl");
+    [["mute","静音",UI_ICONS.mute],["speaker","免提",UI_ICONS.speaker]].forEach(([k,n,ic])=>{
+      const b=el("button","cs-btn"+(state["call_"+k]?" on":""));
+      b.innerHTML=`${ic}<span>${n}</span>`;
+      b.onclick=()=>{ AudioX.tap(); GO({["call_"+k]:!state["call_"+k]}); }; ctl.appendChild(b);
+    });
+    const hang=el("button","cs-hang"); hang.innerHTML=UI_ICONS.hang;
+    hang.onclick=()=>{ AudioX.tap(); GO({calling:null}); };
+    wrap.appendChild(ctl); wrap.appendChild(hang);
+    return wrap;
+  }
+  function fmtSec(s){ const m=Math.floor(s/60), r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+
+  /* ============ 短信：列表 + 真实气泡对话 ============ */
+  const NOTICE_SMS={carrier:1,bank:1,express:1,wteam:1,sub:1,vendor:1,system:1};
+  function smsApp(data,state){
+    if(state.smsThread) return smsThreadView(data,state,state.smsThread);
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">信息</div><span class="act">＋</span>`;
+    nav.querySelector(".back").onclick=state._back; wrap.appendChild(nav);
+    const body=el("div","sms-list app-body");
+    (data.threads||[]).forEach(t=>{
+      const last=t.msgs[t.msgs.length-1];
+      const r=el("button","sms-cell");
+      const av=el("div","sa"); av.style.background=(C[t.id]||{c:"#888"}).c; av.textContent=(C[t.id]||{w:"?"}).w;
+      r.appendChild(av);
+      const bd=el("div","sbd");
+      bd.innerHTML=`<div class="sn">${(C[t.id]||{n:t.id}).n}</div><div class="sp">${last.x}</div>`;
+      r.appendChild(bd); r.appendChild(el("div","st",last.d||""));
+      r.onclick=()=>{ AudioX.tap(); GO({smsThread:t.id}); };
+      body.appendChild(r);
+    });
+    wrap.appendChild(body);
+    return wrap;
+  }
+  function smsThreadView(data,state,id){
+    const t=(data.threads||[]).find(x=>x.id===id);
+    if(!t) return smsApp(data,state);
+    const key=state.nodeId+"_sms_"+id;
+    if(!state.smsExtra[key]) state.smsExtra[key]=[];
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    const nm=(C[id]||{n:id}).n;
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">${nm}</div><span class="act">ⓘ</span>`;
+    nav.querySelector(".back").onclick=()=>{ AudioX.tap(); GO({smsThread:null}); };
+    wrap.appendChild(nav);
+    const body=el("div","sms-thread app-body");
+    const scroll=el("div","sms-scroll");
+    const renderBubble=(mine,x,d)=>{
+      const w=el("div","sms-msg"+(mine?" me":""));
+      if(!mine) w.appendChild(smsAvatar(id));
+      const b=el("div","sms-bubble"); b.textContent=x; w.appendChild(b); scroll.appendChild(w);
+      const code=(!mine)&&/验证码/.test(x)&&(x.match(/(\d{4,6})/)||[])[1];
+      if(code){ const cp=el("button","copy-code"); cp.textContent="复制验证码 "+code;
+        cp.onclick=()=>{ copyText(code); Engine.toast("已复制"); }; scroll.appendChild(cp); }
+    };
+    t.msgs.forEach(m=>renderBubble(false,m.x,m.d));
+    state.smsExtra[key].forEach(c=>renderBubble(c.me,c.x));
+    body.appendChild(scroll);
+    const input=el("div","sms-input");
+    input.innerHTML=`<div class="sms-field" contenteditable="true"></div><button class="sms-send">发送</button>`;
+    const field=input.querySelector(".sms-field");
+    input.querySelector(".sms-send").onclick=()=>{
+      const v=field.textContent.trim(); if(!v) return;
+      state.smsExtra[key].push({me:true,x:v}); AudioX.send(); field.textContent="";
+      Engine.renderCurrent();
+      if(!NOTICE_SMS[id]){
+        setTimeout(()=>{ state.smsExtra[key].push({me:false,x:"好，知道了"});
+          AudioX.notify(); if(state.app==="sms"&&state.smsThread===id) Engine.renderCurrent(); },1400);
+      }
+    };
+    body.appendChild(input);
+    wrap.appendChild(body);
+    return wrap;
+  }
+  function smsAvatar(id){
+    const a=el("div","sms-av"); a.style.background=(C[id]||{c:"#888"}).c;
+    a.textContent=(C[id]||{w:"?"}).w; return a;
+  }
+  function copyText(v){ try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v); }catch(e){} }
+
+  /* ============ 音乐播放器 ============ */
+  let playerTimer=null;
+  function musicSongsOf(state){
+    const node=NODES[state.nodeId];
+    const local=node.devices[state.device]&&node.devices[state.device].apps.music;
+    const m=(local&&local.songs)?local:(COMMONS[state.device]&&COMMONS[state.device].music)||{songs:[]};
+    return m.songs||[];
+  }
+  function ensurePlayer(state){
+    if(!state.player) state.player={idx:0,pos:0,playing:false};
+    if(playerTimer) return;
+    playerTimer=setInterval(()=>{
+      const st=Engine.state, p=st.player; if(!p||!p.playing) return;
+      const songs=musicSongsOf(st); p.pos++;
+      if(p.pos>=songs[p.idx].dur){ p.pos=0; p.idx=(p.idx+1)%songs.length; if(st.app==="music"){Engine.renderCurrent();return;} }
+      if(st.app==="music") Engine.renderCurrent(); else syncMini(st);
+    },1000);
+  }
+  function musicApp(data,state){
+    ensurePlayer(state);
+    const songs=musicSongsOf(state), p=state.player;
+    const s=songs[p.idx]||{t:"",a:"",c:"",dur:0,ly:[]};
+    const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
+    const nav=el("div","navbar");
+    nav.innerHTML=`<button class="back">‹</button><div class="ttl">正在播放</div><span class="act">≡</span>`;
+    nav.querySelector(".back").onclick=state._back; wrap.appendChild(nav);
+    const root=el("div","music-page app-body");
+    const cover=el("div","player-cover"+(p.playing?" spin":""));
+    cover.innerHTML=`<img src="${s.c}">`; root.appendChild(cover);
+    const info=el("div","player-info");
+    info.innerHTML=`<div class="pi-t">${s.t}</div><div class="pi-a">${s.a}</div>`; root.appendChild(info);
+    const prog=el("div","player-prog");
+    prog.innerHTML=`<span class="pp-t">${fmtSec(p.pos)}</span>
+      <input type="range" class="pp-range" min="0" max="${s.dur}" value="${p.pos}">
+      <span class="pp-t">${fmtSec(s.dur)}</span>`;
+    const range=prog.querySelector(".pp-range");
+    range.oninput=()=>{ p.pos=parseInt(range.value); const ts=prog.querySelectorAll(".pp-t")[0]; ts.textContent=fmtSec(p.pos); };
+    root.appendChild(prog);
+    const ctl=el("div","player-ctl");
+    ctl.innerHTML=`<button class="pc-btn">${UI_ICONS.prev}</button>
+      <button class="pc-play">${p.playing?UI_ICONS.pause:UI_ICONS.play}</button>
+      <button class="pc-btn">${UI_ICONS.next}</button>`;
+    const btns=ctl.querySelectorAll("button");
+    btns[0].onclick=()=>{ AudioX.tap(); p.idx=(p.idx-1+songs.length)%songs.length; p.pos=0; GO({player:p}); };
+    btns[2].onclick=()=>{ AudioX.tap(); p.idx=(p.idx+1)%songs.length; p.pos=0; GO({player:p}); };
+    btns[1].onclick=()=>togglePlay(state);
+    root.appendChild(ctl);
+    const ly=el("div","player-lyrics");
+    (s.ly||[]).forEach((line,i)=>{
+      const active=Math.floor((p.pos/s.dur)*(s.ly.length))===i;
+      ly.appendChild(el("div","ly-line"+(active?" on":""),line));
+    });
+    root.appendChild(ly);
+    wrap.appendChild(root);
+    return wrap;
+  }
+  function togglePlay(state){
+    const p=state.player; ensurePlayer(state);
+    p.playing=!p.playing; AudioX.tap();
+    if(p.playing) AudioX.startMusic("hope"); else AudioX.stopMusic();
+    GO({player:p});
+  }
+  // 迷你播放栏
+  function miniPlayer(state){
+    const songs=musicSongsOf(state), p=state.player; if(!p) return null;
+    const s=songs[p.idx];
+    const bar=el("button","mini-player");
+    bar.innerHTML=`<img class="mp-cover${p.playing?" spin":""}" src="${s.c}">
+      <span class="mp-bd"><span class="mp-t">${s.t}</span><span class="mp-time">${fmtSec(p.pos)}</span></span>
+      <span class="mp-play">${p.playing?UI_ICONS.pause:UI_ICONS.play}</span>`;
+    bar.onclick=()=>{ AudioX.tap(); GO({app:"music"}); };
+    bar.querySelector(".mp-play").onclick=(e)=>{ e.stopPropagation(); togglePlay(state); };
+    return bar;
+  }
+  function syncMini(state){
+    const bar=document.querySelector(".mini-player"); if(!bar) return;
+    const t=bar.querySelector(".mp-time"); if(t) t.textContent=fmtSec(state.player.pos);
+  }
+
+  /* ---- 独立 App：浏览器 / 备忘 / 设置 / 地图（电话短信音乐走专用组件） ---- */
   function generic(appId,data,state,extra){
+    if(appId==="phone") return phoneApp(data,state);
+    if(appId==="sms") return smsApp(data,state);
+    if(appId==="music") return musicApp(data,state);
     let body;
-    if(appId==="pay"){
-      body=el("div","pay");
-      const pk=state.nodeId+"_"+state.device;
-      if(!state.payTx[pk]) state.payTx[pk]=[];
-      const myTx=state.payTx[pk];
-      const spent=myTx.reduce((s,t)=>s+parseFloat(t.a),0);
-      const balance=data.balance+spent;
-      body.innerHTML=`<div class="pay-head"><div style="font-size:13px;color:#888">零钱（元）</div>
-        <div class="pay-balance">${balance.toFixed(2)}</div></div>`;
-      const actions=el("div","pay-actions");
-      const payBtn=el("button","pay-btn"); payBtn.textContent=getPayContext(state).btn;
-      payBtn.onclick=()=>payFlow(state,pk);
-      actions.appendChild(payBtn); body.appendChild(actions);
-      const list=el("div","bill-list");
-      list.appendChild(el("div","bill-month","账单明细"));
-      myTx.forEach(b=>{ const r=el("div","bill");
-        r.innerHTML=`<div class="bi"><div class="bn">${b.n}</div><div class="bt2">${b.t||""}</div></div>
-          <div class="amt out">${b.a}</div>`; list.appendChild(r); });
-      data.bills.forEach(b=>{ const r=el("div","bill");
-        const cls=b.kind||(b.a.startsWith("-")?"out":"in");
-        r.innerHTML=`<div class="bi"><div class="bn">${b.n}</div><div class="bt2">${b.t||""}</div></div>
-          <div class="amt ${cls}">${b.a}</div>`; list.appendChild(r); });
-      body.appendChild(list);
-    } else if(appId==="browser"){
+    if(appId==="browser"){
       body=el("div","browser");
-      body.appendChild(el("div","urlbar",`<div class="u">🔍 搜索或输入网址</div>`));
-      const b=el("div","web-body");
-      if(data.history){ const h=el("div","search-history"); h.appendChild(el("h5","搜索历史"));
-        data.history.forEach(q=>{ const r=el("div","search-item",`<span class="clock-i">🕘</span>${q}`);
-          r.onclick=()=>AudioX.tap(); h.appendChild(r); }); b.appendChild(h); }
-      (data.pages||[]).forEach(p=>{ const c=el("div","web-card");
-        c.innerHTML=`<div class="wh">${p.h}</div><div class="ws">${p.s}</div><div class="wurl">${p.u}</div>`; b.appendChild(c); });
-      body.appendChild(b);
+      if(state.browserSub){
+        if(state.browserSub.type==="article") body.appendChild(webArticleContent(state.browserSub.p,state));
+        else body.appendChild(browserResultContent(state.browserSub.q,data,state));
+      } else {
+        const bar=el("div","urlbar"); bar.innerHTML=`<span class="url-ic">${UI_ICONS.search}</span>搜索或输入网址`;
+        body.appendChild(bar);
+        const b=el("div","web-body");
+        if(data.history){ const h=el("div","search-history"); h.appendChild(el("h5","搜索历史"));
+          data.history.forEach(q=>{ const r=el("button","search-item");
+            r.innerHTML=`<span class="clock-i">${UI_ICONS.clock}</span>${q}`;
+            r.onclick=()=>{ AudioX.tap(); GO({browserSub:{type:"search",q:q}}); }; h.appendChild(r); }); b.appendChild(h); }
+        (data.pages||[]).forEach(p=>{ const c=el("button","web-card");
+          c.innerHTML=`<div class="wh">${p.h}</div><div class="ws">${p.s}</div><div class="wurl">${p.u}</div>`;
+          c.onclick=()=>{ AudioX.tap(); GO({browserSub:{type:"article",p:p}}); }; b.appendChild(c); });
+        body.appendChild(b);
+      }
     } else if(appId==="memo"){
       body=el("div","memo");
       const list=el("div","memo-list");
@@ -537,29 +1389,6 @@ const Render = (() => {
         r.innerHTML=`<div class="mt">${n.t||"无标题"}</div><div class="mp">${n.p}</div><div class="mdate">${n.d}</div>`;
         r.onclick=()=>openNote(n,state); list.appendChild(r); });
       body.appendChild(list);
-    } else if(appId==="phone"){
-      body=el("div","phone-app");
-      data.calls.forEach(c=>{ const r=el("div","call"+(c.missed?" missed":""));
-        r.innerHTML=`<div class="ci">${c.missed?"📵":"📞"}</div><div class="cb"><div class="cn">${c.n}</div>
-          <div class="ct">${c.type} · ${c.t}</div></div><span class="ctype">ⓘ</span>`; body.appendChild(r); });
-    } else if(appId==="sms"){
-      body=el("div","sms-app");
-      data.threads.forEach(t=>{ const r=el("button","sms-thread");
-        const av=el("div","sa"); av.style.background=(C[t.id]||{c:"#888"}).c; av.textContent=(C[t.id]||{w:"?"}).w;
-        r.appendChild(av); const bd=el("div","sbd");
-        const last=t.msgs[t.msgs.length-1];
-        bd.innerHTML=`<div class="sn">${(C[t.id]||{n:t.id}).n}</div><div class="sp">${last.x}</div>`;
-        r.appendChild(bd); r.appendChild(el("div","st",last.d||""));
-        r.onclick=()=>Engine.toast("短信对话已在微信中同步"); body.appendChild(r); });
-    } else if(appId==="mini"){
-      body=el("div","mini-app");
-      body.appendChild(el("div","mini-head",`<div class="m">🔍 搜索小程序</div>`));
-      const rc=el("div","mini-recent"); rc.appendChild(el("h5","最近使用"));
-      const g=el("div","mini-grid");
-      [["🧾","记账","#b9772e"],["🚌","乘车","#3c78d8"],["🥬","买菜","#5d7a4a"],["🎨","画画","#8a5a9c"],["🏥","健康","#c95a5a"],["🛠️","招工","#5a6b7e"],["📦","快递","#b9772e"],["💳","钱包","#5d7a4a"]]
-        .forEach(([ic,nm,c])=>{ const m=el("div","mg"); m.innerHTML=`<div class="mi" style="background:${c}">${ic}</div>${nm}`;
-          m.onclick=()=>Engine.toast("「"+nm+"」小程序：演示页面"); g.appendChild(m); });
-      rc.appendChild(g); body.appendChild(rc);
     } else if(appId==="settings"){
       body=el("div","settings"); const grp=el("div","set-group");
       data.rows.forEach(r=>{ const row=el("div","set-row");
@@ -568,19 +1397,32 @@ const Render = (() => {
         if(r.sw){ const s=el("div","switch"+(r.on?" on":"")); s.onclick=()=>s.classList.toggle("on"); row.appendChild(s); }
         grp.appendChild(row); });
       body.appendChild(grp);
-    } else if(appId==="music"){
-      body=el("div","music");
-      body.innerHTML=`<div class="disc">${data.disc}</div><div class="song">${data.song}</div>
-        <div class="artist">${data.artist}</div><div class="ctrl"><span>⏮</span><span>⏸</span><span>⏭</span></div>`;
     } else if(appId==="map"){
       body=buildMap(state,data);
-    } else if(appId==="shop"){
-      body=el("div","pay"); const list=el("div","bill-list");
-      data.orders.forEach(o=>{ const r=el("div","bill");
-        r.innerHTML=`<div class="bi"><div class="bn">${o.n}</div><div class="bt2">${o.st}</div></div><div class="amt">${o.p}</div>`;
-        list.appendChild(r); }); body.appendChild(list);
     }
     return appFrame(titleOf(appId),state,body);
+  }
+  function subBack(state){
+    const b=el("button","sub-back"); b.innerHTML="‹ 返回上一页";
+    b.onclick=()=>{ AudioX.tap(); GO({browserSub:null}); }; return b;
+  }
+  function browserResultContent(q,data,state){
+    const root=el("div","browser-result");
+    root.appendChild(subBack());
+    const bar=el("div","urlbar"); bar.innerHTML=`<span class="url-ic">${UI_ICONS.search}</span>${q}`; root.appendChild(bar);
+    const results=(data.pages||[]);
+    if(!results.length) root.appendChild(el("div","br-empty","未找到相关结果"));
+    results.forEach(p=>{ const c=el("button","web-card");
+      c.innerHTML=`<div class="wh">${p.h}</div><div class="ws">${p.s}</div><div class="wurl">${p.u}</div>`;
+      c.onclick=()=>{ AudioX.tap(); GO({browserSub:{type:"article",p:p}}); }; root.appendChild(c); });
+    return root;
+  }
+  function webArticleContent(p,state){
+    const root=el("div","web-article");
+    root.appendChild(subBack());
+    root.innerHTML+=`<h2 class="wa-h font-serif">${p.h}</h2><div class="wa-meta">${p.u||""}</div>
+      <div class="wa-p font-serif">${p.s}</div><div class="wa-end">— 已显示全部内容 —</div>`;
+    return root;
   }
   function openNote(n,state){
     const wrap=el("div","stage os-wrap"); wrap.appendChild(statusBar(state));
@@ -633,6 +1475,6 @@ const Render = (() => {
     setTimeout(()=>{ t.style.transition="opacity .4s"; t.style.opacity=0; setTimeout(()=>t.remove(),400); },1600);
   }
 
-  return { el, desktop, devicePicker, appFrame, wechat, chatThread, moments, album,
-    generic, choices, photo, modal, toast, statusBar, openFolder };
+  return { el, desktop, devicePicker, appFrame, wechat, pcWechatShell, chatThread, momentsPage, album, cutscene,
+    generic, choices, photo, modal, toast, statusBar, openFolder, miniPlayer };
 })();

@@ -13,9 +13,43 @@ body.layout-pc .mobile-only{display:none!important}
 body.layout-pc{background:#1f2228}
 body.layout-pc #app{display:flex;align-items:center;justify-content:center}
 body.layout-pc .pc-wrap{
-  display:grid;grid-template-columns:76px minmax(260px,300px) 1fr;
+  display:grid;grid-template-columns:76px 1fr;
   width:100%;height:100%;background:#fff;overflow:hidden;
 }
+body.layout-pc .pc-content{position:relative;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+/* 嵌入完整手机组件：重置绝对定位与状态栏偏移，填满内容区 */
+.pc-embed>.stage{position:relative;inset:auto;height:100%;width:100%;border-radius:0}
+.pc-embed .app-body{position:static;top:auto;left:auto;right:auto;bottom:auto;flex:1;min-height:0}
+.pc-embed .wx-main{flex:1;min-height:0}
+.pc-embed .wx-tabbar{position:static;flex:none}
+.pc-embed .phone-body{flex:1;min-height:0}
+.pc-embed .phone-tabbar{position:static;flex:none}
+.pc-embed .sms-thread{position:static;flex:1;min-height:0}
+.pc-embed .call-screen{position:static;inset:auto;flex:1;min-height:0;border-radius:0}
+.pc-embed .map-page{position:static;flex:1;min-height:0}
+.pc-embed .mini-run{position:static;flex:1;min-height:0}
+.pc-embed .mini-player{position:static;flex:none}
+.pc-embed .pc-advance-wrap{flex:none}
+
+/* ---- PC 微信：内部左侧导航 + 右侧内容（替代手机底部 Tab） ---- */
+.pc-embed .pc-wx{display:flex;width:100%;height:100%;background:#f7f7f7;overflow:hidden}
+.pc-wx-nav{flex:none;width:196px;background:#2e2f33;display:flex;flex-direction:column;
+  padding:16px 10px;gap:4px}
+.pc-wxt{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:9px;
+  color:#c7c9cf;font-size:14px;text-align:left}
+.pc-wxt-ic{display:flex;align-items:center}
+.pc-wxt-ic svg{width:20px;height:20px}
+.pc-wxt:hover{background:#3a3c42}
+.pc-wxt.active{background:#3a3c42;color:#fff}
+.pc-wx-body{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;
+  background:#fff;overflow:hidden}
+.pc-wx-body>.stage{position:relative;inset:auto;display:flex;flex-direction:column;
+  width:100%;height:100%}
+.pc-wx-body .wx-main{flex:1;min-height:0;position:static}
+.pc-wx-body .app-body{position:static;flex:1;min-height:0;overflow-y:auto}
+.pc-wx-body .navbar{flex:none}
+.pc-wx-body .app-body.app-body{top:auto}
+
 body.layout-pc .pc-nav{background:#2e3138;display:flex;flex-direction:column;align-items:center;
   padding:14px 0;gap:6px}
 .pc-nav .dev-switch{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;width:100%;align-items:center}

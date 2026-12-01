@@ -5,13 +5,26 @@
   --green:#07c160; --blue:#576b95; --red:#fa5151; --gold:#c9a227;
   --leaf:#5d7a4a; --night:#15171c; --radius:14px;
   --safe-t:env(safe-area-inset-top,0); --safe-b:env(safe-area-inset-bottom,0);
+  --font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+  --font-kai:"Kaiti SC","STKaiti","KaiTi","楷体","AR PL UKai CN",serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  font-family:var(--font-sans);
   color:var(--ink);background:#000;overflow:hidden;font-size:15px;
 }
+/* 字体工具类：衬线（旁白/旧信）、楷体（手写/便签）、等宽（数字/验证码） */
+.font-serif{font-family:var(--font-serif)}
+.font-kai{font-family:var(--font-kai)}
+.font-mono{font-family:var(--font-mono)}
+.tnum{font-variant-numeric:tabular-nums}
+/* 金额/账单/号码/验证码：等宽数字，对齐不跳动 */
+.bill .amt,.bill-row .bl-a,.pc-amt span,.dial-display .dn,.pc-num,
+.ok-orders .op-price,.gf-price,.co-total b{font-variant-numeric:tabular-nums}
+.pc-num,.dial-display .dn{font-family:var(--font-mono)}
 button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
 img{display:block}
 ::-webkit-scrollbar{width:0;height:0}
@@ -121,6 +134,14 @@ img{display:block}
 .modal .m-f button.danger{color:var(--red)}
 .modal .m-f button+button{border-left:1px solid var(--line)}
 
+/* 存档槽位行 */
+.slot-row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;
+  text-align:left;padding:11px 12px;margin:7px 0;border:1px solid var(--line);border-radius:11px;background:#fafbfc}
+.slot-row:active{background:#f0f2f5}
+.slot-row .sr-l{font-size:14px;color:#1f2329}
+.slot-row .sr-r{font-size:12px;color:#8a8f99}
+.slot-row .sr-r.empty{color:#3478f6}
+
 /* 选项按钮 */
 .choices{padding:14px 16px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:10px}
 .choice-btn{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;text-align:left;line-height:1.5}
@@ -143,3 +164,11 @@ img{display:block}
 /* 轻提示 */
 .toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;
   padding:12px 20px;border-radius:10px;font-size:14px;z-index:120;max-width:80%;text-align:center}
+
+/* Home 手势条：统一回桌面，模拟全面屏 Home 指示条 */
+#home-indicator{position:fixed;left:0;right:0;bottom:calc(6px + var(--safe-b));z-index:150;
+  display:flex;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#home-indicator i{width:128px;height:5px;border-radius:3px;background:rgba(235,235,235,.92);
+  pointer-events:auto;box-shadow:0 0 0 1px rgba(0,0,0,.28)}
+body.in-game #home-indicator{opacity:1}
+body.layout-pc #home-indicator{display:none}

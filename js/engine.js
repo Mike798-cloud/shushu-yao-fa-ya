@@ -11,8 +11,27 @@ const Engine = (() => {
   },0);
 
   function freshState(){
-    return {nodeId:"A1",device:"ashu",app:null,thread:null,
-      seen:{},flags:{},social:{},replies:{},payTx:{},chatExtra:{},echoDone:{},fragments:[],toneScore:0,explored:0,choice:null};
+    return {nodeId:"A1",device:"ashu",app:null,thread:null,wxView:"chats",wxPage:null,
+      smsThread:null,phoneTab:"keypad",calling:null,dialNum:"",
+      seen:{},flags:{},social:{},replies:{},payTx:{},chatExtra:{},smsExtra:{},echoDone:{},
+      fragments:[],toneScore:0,explored:0,exploration:0,choice:null,
+      player:null,addr:null,shopOrders:null,pwdTry:5,buySpec:null,buyQty:1,cutscene:true,browserSub:null,contactAccepted:false};
+  }
+
+  // 旧存档迁移：补齐新字段，复位子页面导航，避免读档停在深层页
+  function migrate(s){
+    if(!s||typeof s!=="object") return s;
+    const base=freshState();
+    Object.keys(base).forEach(k=>{ if(!(k in s)) s[k]=base[k]; });
+    ["smsExtra","payTx","chatExtra","social","seen","flags","echoDone"].forEach(k=>{
+      if(!s[k]||typeof s[k]!=="object") s[k]={};
+    });
+    s.thread=null; s.wxPage=null; s.smsThread=null; s.calling=null; s.app=null;
+    s.browserSub=null; s.contactAccepted=false;
+    if(!s.wxView) s.wxView="chats";
+    if(typeof s.pwdTry!=="number") s.pwdTry=5;
+    s.cutscene=false; s.pickDevice=true;
+    return s;
   }
 
   function mount(node){
@@ -37,7 +56,9 @@ const Engine = (() => {
 
   /* ---------- 渲染当前层 ---------- */
   function renderCurrent(){
+    document.body.classList.toggle("in-game", !!state && state.nodeId!=="A12");
     if(!state){ showSplash(); return; }
+    if(state.cutscene){ showCutscene(); return; }
     if(isPC){ renderPC(); return; }
     const node=NODES[state.nodeId];
     if(state.app){ renderApp(); return; }
@@ -48,6 +69,13 @@ const Engine = (() => {
       mount(Render.desktop(state.device,state,openApp,()=>{state.pickDevice=true;renderCurrent();}));
       appendAdvance();
     }
+  }
+
+  function showCutscene(){
+    const node=NODES[state.nodeId];
+    mount(Render.cutscene(node,state,()=>{
+      state.cutscene=false; state.pickDevice=true; renderCurrent();
+    }));
   }
 
   function appData(){
@@ -64,35 +92,45 @@ const Engine = (() => {
     if(data && data.threads) data.threads.forEach(t=>t.unread=0);
     let view;
     if(!data){ back(); return; }
-    if(state.app==="wechat" && state.thread){
-      const t=data.threads.find(x=>x.id===state.thread);
-      view=Render.chatThread(t,state,photo);
-    } else if(state.app==="wechat"){
-      view=Render.wechat(data,state,id=>{ state.thread=id; renderCurrent(); });
-    } else if(state.app==="moments"){
-      view=Render.moments(data,state,photo);
+    if(state.app==="wechat"){
+      view=Render.wechat(data,state);
     } else if(state.app==="album"){
       const node=NODES[state.nodeId];
       let locked=null;
       if(!state.flags.unlocked){
         if(node.locked) locked=Object.assign({canUnlock:true},node.locked);
-        else if(data.locked) locked=Object.assign({canUnlock:false},data.locked);
+        else if(data.locked) locked=Object.assign({canUnlock:true},data.locked);
       }
       view=Render.album(data,state,locked,askPassword);
     } else {
       view=Render.generic(state.app,data,state);
     }
     mount(view);
+    attachMini();
     markSeen();
+  }
+  // 迷你播放栏：非音乐 App 且播放器已建立时，固定底部
+  function attachMini(){
+    document.querySelectorAll(".mini-player").forEach(x=>x.remove());
+    if(state.app==="music"||!state.player) return;
+    const m=Render.miniPlayer(state); if(m) document.body.appendChild(m);
   }
 
   function openApp(id){
-    state.app=id; state.thread=null; renderCurrent();
+    state.app=id; state.thread=null; state.wxPage=null; renderCurrent();
   }
   function back(){
     AudioX.back();
-    if(state.thread){ state.thread=null; renderCurrent(); return; }
-    state.app=null; renderCurrent();
+    document.querySelectorAll(".mini-player").forEach(x=>x.remove());
+    state.app=null; state.thread=null; state.wxPage=null; state.smsThread=null;
+    renderCurrent();
+  }
+  // Home 手势条：回桌面
+  function goHome(){
+    AudioX.back();
+    document.querySelectorAll(".mini-player").forEach(x=>x.remove());
+    state.app=null;state.thread=null;state.wxPage=null;state.smsThread=null;state.calling=null;
+    renderCurrent();
   }
 
   /* ---------- 已读 / 探索 ---------- */
@@ -109,6 +147,17 @@ const Engine = (() => {
     if(ad && ad.threads) ad.threads.forEach(t=>t.unread=0);
     autosave();
   }
+  // 微信内功能（朋友圈/支付）计入探索，seen key 沿用 节点:device:功能
+  function markWxFeature(feat){
+    const node=NODES[state.nodeId];
+    const req=node.require && node.require[state.device];
+    if(req && req.includes(feat)){
+      const k=state.nodeId+":"+state.device+":"+feat;
+      if(!state.seen[k]){ state.seen[k]=true; state.explored++;
+        state.exploration=Math.min(1,state.explored/TOTAL_REQ); AudioX.notify(); }
+    }
+    autosave();
+  }
 
   function deviceMet(id,device){
     const n=NODES[id], req=n.require&&n.require[device];
@@ -122,16 +171,11 @@ const Engine = (() => {
 
   function appendAdvance(){
     setTimeout(()=>{
-      const existing=root.querySelector(".advance,.need-tip");
-      if(existing) existing.remove();
+      root.querySelectorAll(".advance,.need-tip").forEach(x=>x.remove());
       if(allMet()){
         const b=document.createElement("button");
         b.className="advance"; b.innerHTML=`<span class="dot"></span>${advanceText()}`;
         b.onclick=advanceNode; root.querySelector(".stage").appendChild(b);
-      } else {
-        const t=document.createElement("div"); t.className="need-tip";
-        t.textContent="还有内容没看完，留意带提示的 App";
-        root.querySelector(".stage").appendChild(t);
       }
     },30);
   }
@@ -168,38 +212,46 @@ const Engine = (() => {
 
   function goNext(node){
     const next=node.next;
-    state.nodeId=next; state.app=null; state.thread=null;
-    state.choiceMade=false; state.eventSeen=false;
+    state.nodeId=next; state.app=null; state.thread=null; state.wxPage=null;
+    state.smsThread=null; state.calling=null; state.dialNum="";
+    state.choiceMade=false; state.eventSeen=false; state.browserSub=null;
+    state.contactAccepted=false;
     if(next==="A12"){ AudioX.stopEnv(); AudioX.startMusic("hope"); AudioX.theme("hope"); showEnding(); return; }
     const envMap={A3:"market",A10:"rain",A11:"clinic"};
     AudioX.startEnv(envMap[next]||"indoor");
-    // 进入新节点：先回到设备选择，保持沉浸
-    state.pickDevice=true;
+    // 进入新节点：先过场叙事，再回设备选择
+    state.cutscene=true; state.pickDevice=false;
     autosave(); renderCurrent();
   }
 
   /* ---------- 密码 ---------- */
   function askPassword(){
     const node=NODES[state.nodeId];
-    Render.modal("输入密码",node.locked.hint,[
+    const ad=appData();
+    const lk=node.locked||(ad&&ad.locked)||{};
+    const hint=lk.hint||"需要密码", code=lk.code;
+    Render.modal("输入密码",hint,[
       {text:"取消",cancel:true},
       {text:"确定",primary:true,onClick:()=>{
         const inp=document.querySelector(".modal input");
-        if(inp && inp.value===node.locked.code){
-          state.flags.unlocked=true;
+        if(code!=null && inp && inp.value===code){
+          state.flags.unlocked=true; state.pwdTry=5;
           AudioX.pay(); AudioX.theme("hope"); AudioX.chime();
-          Render.toast("密码正确，相册解锁");
           // 标记 mom album 已看
           const k=state.nodeId+":mom:album";
           if(!state.seen[k]){state.seen[k]=true;state.explored++;state.exploration=Math.min(1,state.explored/TOTAL_REQ);}
           renderCurrent();
-        } else { AudioX.error(); Render.toast("密码不对，再想想提示"); return false; }
+        } else {
+          AudioX.error(); state.pwdTry=(typeof state.pwdTry==="number"?state.pwdTry:5)-1;
+          if(state.pwdTry<=0){ Render.toast("密码错误次数过多，请稍后再试"); }
+          else { Render.toast("密码错误，还可重试 "+state.pwdTry+" 次"); return false; }
+        }
       }}
     ]);
     // 在 body 插入输入框
     setTimeout(()=>{
       const mb=document.querySelector(".modal .m-b");
-      mb.innerHTML=node.locked.hint+'<input inputmode="numeric" style="width:100%;margin-top:10px;height:42px;border:1px solid #ddd;border-radius:8px;text-align:center;font-size:18px">';
+      mb.innerHTML=hint+'<input inputmode="numeric" style="width:100%;margin-top:10px;height:42px;border:1px solid #ddd;border-radius:8px;text-align:center;font-size:18px">';
       const i=mb.querySelector("input"); i.focus();
       i.onkeydown=e=>{ if(e.key==="Enter"){ document.querySelector(".modal .primary").click(); } };
     },10);
@@ -219,7 +271,7 @@ const Engine = (() => {
       <div style="padding:30px 24px;display:flex;flex-direction:column;gap:18px">
         <img src="${ed.img}" style="width:100%;height:200px;object-fit:cover;border-radius:12px">
         <div style="font-size:24px;font-weight:700">${ed.name}</div>
-        <div style="color:#bbb;font-size:14px;line-height:1.9">${ed.text}</div>
+        <div class="font-serif" style="color:#c9c9c9;font-size:14.5px;line-height:2">${ed.text}</div>
         <div style="color:#888;font-size:12px;margin-top:6px">探索度 ${Math.round(state.exploration*100)}% · 语气分 ${state.toneScore}</div>
         <div style="color:#777;font-size:13px;text-align:center;margin-top:10px">${NODES.A12.credit}</div>
       </div></div>`;
@@ -250,10 +302,7 @@ const Engine = (() => {
     mount(s);
     s.querySelector("#new").onclick=()=>{AudioX.unlock();AudioX.stopMusic();state=freshState();state.pickDevice=true;AudioX.startEnv("indoor");renderCurrent();};
     if(hasAuto) s.querySelector("#cont").onclick=()=>{
-      const d=Storage.loadAuto(); state=d.state; settings=d.settings||settings; applySettings();
-      if(state.nodeId==="A12"){ AudioX.startMusic("hope"); AudioX.theme("hope"); }
-      else { const envMap={A3:"market",A10:"rain",A11:"clinic"}; AudioX.startEnv(envMap[state.nodeId]||"indoor"); }
-      renderCurrent();
+      const d=Storage.loadAuto(); applyLoaded(d);
     };
     s.querySelector("#load").onclick=saveMenu;
     s.querySelector("#set").onclick=settingsMenu;
@@ -262,14 +311,26 @@ const Engine = (() => {
   /* ---------- 存档菜单 ---------- */
   function saveMenu(){
     const slots=Storage.listSlots();
+    const rows=slots.map(s=> s.empty
+      ? `<button class="slot-row" data-i="${s.i}"><div class="sr-l">槽位 ${s.i+1}</div><div class="sr-r empty">空 · 点击保存当前进度</div></button>`
+      : `<button class="slot-row" data-i="${s.i}"><div class="sr-l">槽位 ${s.i+1} · 节点 ${s.node}</div><div class="sr-r">探索 ${Math.round(s.exploration*100)}% · 点击读取或覆盖</div></button>`
+    ).join("");
     Render.modal("存档与读档",
-      slots.map(s=>s.empty?`槽位 ${s.i+1}：空`:
-        `槽位 ${s.i+1}：节点 ${s.node} · 探索 ${Math.round(s.exploration*100)}%<br><span style="font-size:11px;color:#aaa">${new Date(s.time).toLocaleString()}</span>`).join("<hr style='border:none;border-top:1px solid #eee;margin:8px'>")
-      +`<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      rows+`<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
         <button id="ex" style="color:#576b95">导出存档</button>
         <button id="im" style="color:#576b95">导入存档</button></div>`,
       [{text:"返回",cancel:true}]);
     setTimeout(()=>{
+      document.querySelectorAll(".slot-row").forEach(r=>{
+        r.onclick=()=>{
+          const i=+r.dataset.i, d=Storage.loadSlot(i);
+          if(!d){
+            if(!state){ Render.toast("还没有进度可保存"); return; }
+            Storage.saveSlot(i,state,settings); AudioX.tap();
+            Render.toast("已保存到槽位 "+(i+1)); saveMenu();
+          } else { slotChoice(i,d); }
+        };
+      });
       document.querySelector("#ex").onclick=()=>{ if(state) Storage.exportFile(state,settings); else Render.toast("还没有进度可导出"); };
       document.querySelector("#im").onclick=()=>{
         const inp=document.createElement("input"); inp.type="file"; inp.accept=".json";
@@ -278,6 +339,24 @@ const Engine = (() => {
         inp.click();
       };
     },50);
+  }
+
+  function slotChoice(i,d){
+    Render.modal("槽位 "+(i+1),
+      `节点 ${d.state.nodeId} · 探索 ${Math.round((d.state.exploration||0)*100)}%`,
+      [{text:"读取",primary:true,onClick:()=>applyLoaded(d)},
+       {text:"覆盖保存",onClick:()=>{
+         if(!state){ Render.toast("还没有进度可保存"); return false; }
+         Storage.saveSlot(i,state,settings); AudioX.tap();
+         Render.toast("已覆盖保存到槽位 "+(i+1)); saveMenu(); }},
+       {text:"取消",cancel:true}]);
+  }
+
+  function applyLoaded(d){
+    state=migrate(d.state); settings=d.settings||settings; applySettings();
+    if(state.nodeId==="A12"){ AudioX.startMusic("hope"); AudioX.theme("hope"); }
+    else { const envMap={A3:"market",A10:"rain",A11:"clinic"}; AudioX.startEnv(envMap[state.nodeId]||"indoor"); }
+    renderCurrent();
   }
 
   function settingsMenu(){
@@ -310,118 +389,84 @@ const Engine = (() => {
   function photo(src,cap){ Render.photo(src,cap); }
   function toast(t){ Render.toast(t); }
 
-  /* ---------- PC 三栏 ---------- */
+  /* ---------- PC：左图标栏 + 右侧完整内容（复用手机组件） ---------- */
   function renderPC(){
     const pc=document.createElement("div");
     pc.className="pc-wrap";
-    pc.innerHTML=`<div class="pc-nav"></div><div class="pc-list"></div><div class="pc-detail"></div>`;
+    pc.innerHTML=`<div class="pc-nav"></div><div class="pc-content pc-embed"></div>`;
     mount(pc);
-    const nav=pc.querySelector(".pc-nav"), list=pc.querySelector(".pc-list"), detail=pc.querySelector(".pc-detail");
+    const nav=pc.querySelector(".pc-nav");
     // 设备切换
     const ds=document.createElement("div"); ds.className="dev-switch";
     [["ashu","树"],["mom","琴"]].forEach(([d,w])=>{
       const a=document.createElement("button"); a.className="dev-av"+(state.device===d?" active":"");
       a.textContent=w; a.style.background=C[d].c;
-      a.onclick=()=>{state.device=d;state.app=null;state.thread=null;renderCurrent();};
+      a.onclick=()=>{state.device=d;state.app=null;state.thread=null;state.wxPage=null;renderCurrent();};
       ds.appendChild(a);
     });
     nav.appendChild(ds);
-    // 进入即清当前设备全部未读，保证导航角标与中栏一致
-    const pcNode=NODES[state.nodeId];
-    const pcAll=Object.assign({},COMMONS[state.device].apps,pcNode.devices[state.device].apps);
-    Object.values(pcAll).forEach(ad=>{ if(ad && ad.threads) ad.threads.forEach(t=>t.unread=0); });
     // App 导航
     APPS[state.device].forEach(a=>{
       const b=document.createElement("button");
       b.className="nav-ic"+(state.app===a.id?" active":"");
-      const node=NODES[state.nodeId]; let un=0;
-      const dd=node.devices[state.device];
-      if(dd&&dd.apps[a.id]&&dd.apps[a.id].threads) un=dd.apps[a.id].threads.reduce((s,t)=>s+(t.unread||0),0);
-      b.innerHTML=`${ICONS[a.id]}${un?`<span class="nb">${un}</span>`:""}`;
-      b.onclick=()=>{state.app=a.id;state.thread=null;renderCurrent();};
+      b.innerHTML=ICONS[a.id];
+      b.onclick=()=>{state.app=a.id;state.thread=null;state.wxPage=null;state.smsThread=null;renderCurrent();};
       nav.appendChild(b);
     });
-    // 中栏 + 右栏
-    fillPCList(list,detail);
+    fillPCContent(pc.querySelector(".pc-content"));
   }
 
-  function fillPCList(list,detail){
+  function fillPCContent(content){
+    if(!state.app) state.app="wechat";
     const node=NODES[state.nodeId];
-    if(!state.app){ // 默认微信
-      state.app="wechat";
-    }
     const data=appData();
-    // 进入即清未读，保证中栏无残留红点
     if(data && data.threads) data.threads.forEach(t=>t.unread=0);
-    const search=document.createElement("div"); search.className="list-search";
-    search.innerHTML=`<div class="s">🔍 搜索</div>`; list.appendChild(search);
-    if(data && state.app==="wechat" && data.threads){
-      data.threads.forEach(t=>{
-        const c=document.createElement("button");
-        c.className="pc-cell"+(state.thread===t.id?" active":"");
-        const av=document.createElement("div"); av.className="av";
-        av.style.background=(C[t.id]||{c:"#888"}).c; av.textContent=(C[t.id]||{w:"?"}).w;
-        const bd=document.createElement("div"); bd.className="bd";
-        const last=t.msgs[t.msgs.length-1];
-        bd.innerHTML=`<div class="nm">${(C[t.id]||{n:t.id}).n}</div><div class="ms">${last.t==="img"?"[图片]":last.x}</div>`;
-        c.appendChild(av);c.appendChild(bd);
-        if(t.unread){const u=document.createElement("div");u.className="unread";u.textContent=t.unread;c.appendChild(u);}
-        c.onclick=()=>{state.thread=t.id;renderCurrent();};
-        list.appendChild(c);
-      });
-    } else {
-      const c=document.createElement("div"); c.className="pc-cell active";
-      c.innerHTML=`<div class="bd"><div class="nm">${(APPS[state.device].find(a=>a.id===state.app)||{}).n}</div>
-        <div class="ms">点击右侧查看内容</div></div>`; list.appendChild(c);
-    }
-    // 右栏：复用手机组件
-    const title=document.createElement("div"); title.className="pc-title";
-    title.textContent=(APPS[state.device].find(a=>a.id===state.app)||{n:""}).n;
-    const body=document.createElement("div"); body.className="pc-body";
-    detail.appendChild(title); detail.appendChild(body);
-    state._back=back;
     let inner;
     if(!data){
-      inner=Render.el("div","view",'<div style="padding:30px;color:#999;text-align:center">这个 App 暂时没有内容</div>');
-    } else if(state.app==="wechat" && state.thread){
-      const t=data.threads.find(x=>x.id===state.thread); inner=Render.chatThread(t,state,photo);
+      inner=Render.el("div","view",'<div style="padding:40px;color:#999;text-align:center">暂无内容</div>');
     } else if(state.app==="wechat"){
-      inner=Render.el("div","view pc-welcome");
-      inner.innerHTML=`<div class="pcw">选择一个会话，开始聊天</div>`;
-    }
-    else if(state.app==="moments"){ inner=Render.moments(data,state,photo); }
-    else if(state.app==="album"){
+      const wx=Render.wechat(data,state);
+      wx.querySelector(".statusbar")?.remove();
+      inner=Render.pcWechatShell(wx,state);
+    } else if(state.app==="album"){
       let pcLocked=null;
       if(!state.flags.unlocked){
         if(node.locked) pcLocked=Object.assign({canUnlock:true},node.locked);
-        else if(data.locked) pcLocked=Object.assign({canUnlock:false},data.locked);
+        else if(data.locked) pcLocked=Object.assign({canUnlock:true},data.locked);
       }
       inner=Render.album(data,state,pcLocked,askPassword);
-    } else inner=Render.generic(state.app,data,state);
+    } else {
+      inner=Render.generic(state.app,data,state);
+    }
     inner.querySelector&&inner.querySelector(".statusbar")?.remove();
-    inner.querySelector&&inner.querySelector(".navbar")?.remove();
-    inner.style.position="static";
-    inner.style.inset="auto";
-    inner.style.minHeight="100%";
-    inner.style.background="#fff";
-    body.appendChild(inner);
+    if(state.app!=="wechat") inner.querySelector&&inner.querySelector(".navbar")?.remove();
+    inner.style.position="static"; inner.style.inset="auto";
+    inner.style.height="100%"; inner.style.minHeight="100%";
+    if(state.app!=="wechat") inner.style.background="#fff";
+    content.innerHTML=""; content.appendChild(inner);
+    // PC 迷你播放栏：放进内容区底部
+    content.querySelectorAll(".mini-player").forEach(x=>x.remove());
+    if(state.app!=="music"&&state.player){ const m=Render.miniPlayer(state); if(m) content.appendChild(m); }
     markSeen();
-    maybePCAdvance(body);
+    maybePCAdvance(content);
   }
-  function maybePCAdvance(body){
+  function maybePCAdvance(content){
     if(allMet()){
       const wrap=document.createElement("div");
-      wrap.style.cssText="padding:18px;display:flex;justify-content:center";
+      wrap.className="pc-advance-wrap";
       const b=document.createElement("button");
       b.className="pc-advance";
       b.innerHTML=`<span class="dot"></span>继续`; b.onclick=advanceNode;
-      wrap.appendChild(b); body.appendChild(wrap);
+      wrap.appendChild(b); content.appendChild(wrap);
     }
   }
 
   /* ---------- 启动 ---------- */
   function boot(){
+    const hi=document.getElementById("home-indicator");
+    hi.addEventListener("click",goHome);
     detect(); applySettings(); showSplash();
   }
-  return { boot, mount, photo, toast, renderCurrent, get state(){return state;} };
+  return { boot, mount, photo, toast, renderCurrent, markWxFeature,
+    get state(){return state;} };
 })();
