@@ -1,0 +1,116 @@
+/* ========== 多端自适应 ==========
+   默认（移动优先）：手机 OS 全屏单列
+   ≥1024px：桌面应用三栏（导航+列表+详情）
+   字号/间距随窗口连续变化，窗口任意缩放实时重排 */
+
+/* 两套外壳默认显隐由 body 类控制 */
+.os-wrap{display:contents}
+.pc-wrap{display:none}
+body.layout-mobile .pc-only{display:none!important}
+body.layout-pc .mobile-only{display:none!important}
+
+/* ---- 桌面三栏 ---- */
+body.layout-pc{background:#1f2228}
+body.layout-pc #app{display:flex;align-items:center;justify-content:center}
+body.layout-pc .pc-wrap{
+  display:grid;grid-template-columns:76px minmax(260px,300px) 1fr;
+  width:100%;height:100%;background:#fff;overflow:hidden;
+}
+body.layout-pc .pc-nav{background:#2e3138;display:flex;flex-direction:column;align-items:center;
+  padding:14px 0;gap:6px}
+.pc-nav .dev-switch{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;width:100%;align-items:center}
+.pc-nav .dev-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:17px;opacity:.55;border:2px solid transparent}
+.pc-nav .dev-av.active{opacity:1;border-color:var(--green)}
+.pc-nav .nav-ic{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:21px;color:#cfd3da;position:relative;padding:0}
+.pc-nav .nav-ic svg{width:100%;height:100%;display:block;border-radius:10px}
+.pc-nav .nav-ic.active{background:#3d414b;box-shadow:inset 0 0 0 2px #07c160}
+.pc-nav .nav-ic .nb{position:absolute;top:4px;right:5px;min-width:16px;height:16px;padding:0 4px;
+  background:var(--red);color:#fff;border-radius:8px;font-size:10px;display:flex;align-items:center;justify-content:center}
+body.layout-pc .pc-list{background:#f4f5f7;border-right:1px solid #e3e5e9;overflow-y:auto;display:flex;flex-direction:column}
+.pc-list .list-search{padding:10px 12px}
+.pc-list .list-search .s{background:#e6e8ec;border-radius:8px;height:32px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#9aa1ad}
+.pc-list .pc-cell{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #e9ebef;text-align:left;width:100%}
+.pc-list .pc-cell.active{background:#e3e7ee}
+.pc-list .pc-cell .av{width:42px;height:42px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;overflow:hidden}
+.pc-list .pc-cell .bd{flex:1;min-width:0}
+.pc-list .pc-cell .nm{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-list .pc-cell .ms{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.pc-list .pc-cell .tm{font-size:11px;color:var(--faint)}
+.pc-list .pc-cell .unread{min-width:18px;height:18px;padding:0 5px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;display:flex;align-items:center;justify-content:center}
+body.layout-pc .pc-detail{background:#fff;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.pc-welcome{background:#f7f8fa;display:flex;align-items:center;justify-content:center;height:100%}
+.pc-welcome .pcw{color:var(--faint);font-size:15px}
+.pc-detail .pc-title{height:52px;flex:none;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;gap:10px}
+.pc-detail .pc-body{flex:1;overflow-y:auto;position:relative}
+.pc-detail .pc-body .has-scroll{min-height:100%}
+
+/* PC 端聊天/朋友圈等复用 apps 组件，去掉移动端圆角与外层 */
+body.layout-pc .pc-body .wechat{background:#f2f3f5}
+body.layout-pc .pc-body .moments .moment-cover{height:180px}
+body.layout-pc .pc-body .chat-scroll{padding:18px 22px}
+.pc-advance{background:#07c160;color:#fff;padding:11px 36px;border-radius:24px;font-size:15px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(7,193,96,.32)}
+.pc-advance .dot{width:8px;height:8px;border-radius:50%;background:#fff}
+
+/* 设备选择（PC 端也可弹窗切换，沿用 devices） */
+body.layout-pc .devices{background:#1f2228}
+
+/* ---- 平板/桌面字号随宽度连续变化 ---- */
+@media (min-width:1024px){
+  body{font-size:clamp(14px,0.55vw + 8.5px,16.5px)}
+}
+@media (min-width:1440px){
+  body.layout-pc .pc-wrap{max-width:1600px;height:96vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  body.layout-pc #app{padding:0}
+}
+@media (min-width:1920px){
+  body.layout-pc .pc-wrap{max-width:1700px}
+}
+
+/* ---- 平板竖屏（768–1023）：仍为 OS，但放大触控与字号 ---- */
+@media (min-width:768px) and (max-width:1023px){
+  body{font-size:16px}
+  .appicon .ic{width:74px;height:74px;font-size:34px;border-radius:19px}
+  .appicon .nm{font-size:14px}
+  .appgrid{grid-template-columns:repeat(4,1fr);gap:34px 20px}
+  .dock{padding-top:14px;padding-bottom:calc(14px + var(--safe-b))}
+  .dock .appicon .ic{width:66px;height:66px}
+  .need-tip{bottom:calc(104px + var(--safe-b))}
+}
+
+/* ---- 小屏手机（≤360）：收紧间距 ---- */
+@media (max-width:360px){
+  .appgrid{gap:16px 6px;padding:14px 12px 24px}
+  .appicon .ic{width:50px;height:50px;font-size:23px}
+  .msg .bubble{max-width:76%}
+}
+
+/* ---- 横屏矮窗口：压缩头部 ---- */
+@media (max-height:480px) and (orientation:landscape){
+  .statusbar{height:24px;padding-top:0;font-size:12px}
+  .appgrid{padding-top:10px;gap:12px}
+  .appicon .ic{width:44px;height:44px;font-size:20px}
+}
+
+/* ---- 鼠标（精确指针）悬停反馈：触屏不生效，避免 sticky hover ---- */
+@media (hover:hover) and (pointer:fine){
+  .cell:hover{background:#f2f3f5}
+  .pc-cell:hover{background:#eef1f5}
+  .pc-cell.active:hover{background:#e3e7ee}
+  .nav-ic:hover{background:#454a55}
+  .nav-ic.active:hover{background:#3d414b}
+  .appicon:hover .ic{transform:scale(1.06)}
+  .appicon .ic{transition:transform .15s ease}
+  .pc-advance:hover,.pay-btn:hover,.primary:hover{filter:brightness(1.05)}
+  .album-folder:hover,.set-row:hover,.lock-row:hover{background:#f2f3f5}
+  .reply-opt:hover{background:#f2f3f5}
+  .bill:hover{background:#fafbfc}
+  button{cursor:pointer}
+}
+
+/* 打印/无障碍：减少动画 */
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
