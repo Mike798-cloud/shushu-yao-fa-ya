@@ -4,7 +4,8 @@
    字号/间距随窗口连续变化，窗口任意缩放实时重排 */
 
 /* 两套外壳默认显隐由 body 类控制 */
-.os-wrap{display:contents}
+/* 外壳统一为 flex 纵向容器（不再 display:contents，保证底部 Tab 与高度链正常） */
+.os-wrap{display:flex;flex-direction:column}
 .pc-wrap{display:none}
 body.layout-mobile .pc-only{display:none!important}
 body.layout-pc .mobile-only{display:none!important}
@@ -28,27 +29,46 @@ body.layout-pc .pc-content{position:relative;overflow:hidden;background:#fff;dis
 .pc-embed .call-screen{position:static;inset:auto;flex:1;min-height:0;border-radius:0}
 .pc-embed .map-page{position:static;flex:1;min-height:0}
 .pc-embed .mini-run{position:static;flex:1;min-height:0}
-.pc-embed .mini-player{position:static;flex:none}
+.pc-embed .mini-player{position:static;flex:none;width:100%;left:auto;right:auto;margin:0}
 .pc-embed .pc-advance-wrap{flex:none}
 
 /* ---- PC 微信：内部左侧导航 + 右侧内容（替代手机底部 Tab） ---- */
 .pc-embed .pc-wx{display:flex;width:100%;height:100%;background:#f7f7f7;overflow:hidden}
-.pc-wx-nav{flex:none;width:196px;background:#2e2f33;display:flex;flex-direction:column;
-  padding:16px 10px;gap:4px}
-.pc-wxt{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:9px;
-  color:#c7c9cf;font-size:14px;text-align:left}
-.pc-wxt-ic{display:flex;align-items:center}
-.pc-wxt-ic svg{width:20px;height:20px}
-.pc-wxt:hover{background:#3a3c42}
-.pc-wxt.active{background:#3a3c42;color:#fff}
-.pc-wx-body{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;
-  background:#fff;overflow:hidden}
-.pc-wx-body>.stage{position:relative;inset:auto;display:flex;flex-direction:column;
-  width:100%;height:100%}
-.pc-wx-body .wx-main{flex:1;min-height:0;position:static}
-.pc-wx-body .app-body{position:static;flex:1;min-height:0;overflow-y:auto}
-.pc-wx-body .navbar{flex:none}
-.pc-wx-body .app-body.app-body{top:auto}
+/* PC 功能 rail：窄竖栏，替代手机底部 Tab，承载微信全部功能 */
+.pc-wx .pc-rail{flex:none;width:64px;background:#2e3138;display:flex;flex-direction:column;
+  padding:10px 0;gap:2px;overflow-y:auto}
+.pc-rail .pc-rail-ic{width:100%;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border-radius:0}
+.pc-rail .pc-rail-ic .pr-svg{width:23px;height:23px;display:flex;align-items:center;justify-content:center;color:#aeb4bf}
+.pc-rail .pc-rail-ic .pr-svg svg{width:100%;height:100%}
+.pc-rail .pc-rail-ic .pr-n{font-size:10.5px;line-height:1;color:#aeb4bf;white-space:nowrap}
+.pc-rail .pc-rail-ic.active .pr-svg,.pc-rail .pc-rail-ic.active .pr-n{color:#fff}
+.pc-rail .pc-rail-ic.active{position:relative}
+.pc-rail .pc-rail-ic.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
+  border-radius:0 2px 2px 0;background:#07c160}
+/* 全宽功能面板 */
+.pc-wx .pc-panel{flex:1;min-width:0;display:flex;flex-direction:column;background:#f2f3f5}
+.pc-panel .pc-sub-stage{position:static;inset:auto;flex:1;min-height:0;width:100%;
+  display:flex;flex-direction:column;background:#f2f3f5}
+.pc-panel .pc-sub-stage .navbar{flex:none}
+.pc-panel .pc-sub-stage .app-body{flex:1;min-height:0}
+.pc-panel-scroll{flex:1;min-height:0;display:flex;flex-direction:column}
+.pc-panel-head{flex:none;height:50px;display:flex;align-items:center;padding:0 22px;background:#f7f7f7;
+  border-bottom:1px solid #e6e6e6;font-size:15px;font-weight:600}
+.pc-panel-body{flex:1;min-height:0;overflow-y:auto;padding:18px}
+.pc-panel-body .contacts,.pc-panel-body .service,.pc-panel-body .fav-page,.pc-panel-body .card-page,
+.pc-panel-body .minis,.pc-panel-body .empty-state{max-width:920px;margin:0 auto;width:100%}
+.pc-wx .pc-list{flex:none;width:282px;background:#f7f7f7;border-right:1px solid #e3e5e9}
+.pc-wx .pc-detail{flex:1;min-width:0;display:flex;flex-direction:column;background:#f5f5f5;position:relative}
+.pc-detail-head{flex:none;height:54px;background:#f7f7f7;display:flex;align-items:center;padding:0 22px;
+  border-bottom:1px solid #e6e6e6;font-size:16px;font-weight:600}
+.pc-detail .wechat{flex:1;min-height:0;display:flex;flex-direction:column;background:#f5f5f5}
+.pc-detail .wechat .chat-scroll{flex:1;min-height:0;overflow-y:auto}
+.pc-detail .wechat .chat-input{flex:none;background:#fafafa;border-top:1px solid #e6e6e6}
+.pc-chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#9aa0a6}
+.pc-chat-empty .pe-logo{width:84px;height:84px;opacity:.5}
+.pc-chat-empty .pe-logo svg{width:100%;height:100%}
+.pc-chat-empty .pe-txt{font-size:14px}
 
 body.layout-pc .pc-nav{background:#2e3138;display:flex;flex-direction:column;align-items:center;
   padding:14px 0;gap:6px}
@@ -62,18 +82,22 @@ body.layout-pc .pc-nav{background:#2e3138;display:flex;flex-direction:column;ali
 .pc-nav .nav-ic.active{background:#3d414b;box-shadow:inset 0 0 0 2px #07c160}
 .pc-nav .nav-ic .nb{position:absolute;top:4px;right:5px;min-width:16px;height:16px;padding:0 4px;
   background:var(--red);color:#fff;border-radius:8px;font-size:10px;display:flex;align-items:center;justify-content:center}
-body.layout-pc .pc-list{background:#f4f5f7;border-right:1px solid #e3e5e9;overflow-y:auto;display:flex;flex-direction:column}
-.pc-list .list-search{padding:10px 12px}
-.pc-list .list-search .s{background:#e6e8ec;border-radius:8px;height:32px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#9aa1ad}
-.pc-list .pc-cell{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #e9ebef;text-align:left;width:100%}
+body.layout-pc .pc-list{background:#f7f7f7;border-right:1px solid #e3e5e9;overflow-y:auto;display:flex;flex-direction:column}
+.pc-list .list-search{padding:10px 12px;flex:none}
+.pc-list .list-search .s{background:#e6e8ec;border-radius:7px;height:33px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#9aa1ad}
+.pc-list .list-search .s .s-ic{display:flex;align-items:center;color:#9aa1ad}
+.pc-list .list-search .s .s-ic svg{width:15px;height:15px}
+.pc-list .pc-cell{display:flex;gap:10px;align-items:center;padding:10px 14px;text-align:left;width:100%;position:relative}
+.pc-list .pc-cell:not(:last-child)::after{content:"";position:absolute;left:66px;right:0;bottom:0;height:1px;background:#e8e9ec}
 .pc-list .pc-cell.active{background:#e3e7ee}
-.pc-list .pc-cell .av{width:42px;height:42px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;overflow:hidden}
+.pc-list .pc-cell .av{width:42px;height:42px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;overflow:hidden}
 .pc-list .pc-cell .bd{flex:1;min-width:0}
-.pc-list .pc-cell .nm{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-list .pc-cell .ms{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.pc-list .pc-cell .tm{font-size:11px;color:var(--faint)}
-.pc-list .pc-cell .unread{min-width:18px;height:18px;padding:0 5px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;display:flex;align-items:center;justify-content:center}
-body.layout-pc .pc-detail{background:#fff;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.pc-list .pc-cell .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pc-list .pc-cell .nm{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-list .pc-cell .ms{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.pc-list .pc-cell .tm{font-size:11.5px;color:var(--faint);flex:none}
+.pc-list .pc-cell .unread{min-width:17px;height:17px;padding:0 5px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;display:flex;align-items:center;justify-content:center;position:absolute;left:48px;top:6px;border:1.5px solid #f7f7f7}
+body.layout-pc .pc-detail{background:#f5f5f5;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .pc-welcome{background:#f7f8fa;display:flex;align-items:center;justify-content:center;height:100%}
 .pc-welcome .pcw{color:var(--faint);font-size:15px}
 .pc-detail .pc-title{height:52px;flex:none;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;gap:10px}
@@ -87,6 +111,19 @@ body.layout-pc .pc-body .chat-scroll{padding:18px 22px}
 .pc-advance{background:#07c160;color:#fff;padding:11px 36px;border-radius:24px;font-size:15px;
   display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(7,193,96,.32)}
 .pc-advance .dot{width:8px;height:8px;border-radius:50%;background:#fff}
+
+/* ---- PC 非微信 App 限宽居中，杜绝手机视图拉宽 ---- */
+body.layout-pc .pc-content>.stage{background:#f5f6f8}
+body.layout-pc .pc-content .keypad{width:100%;max-width:380px;margin:0 auto;background:#fff}
+body.layout-pc .pc-content .phone-body{background:#fff}
+body.layout-pc .pc-content .settings{width:100%;max-width:690px;margin:0 auto;background:transparent}
+body.layout-pc .pc-content .music-page{width:100%;max-width:560px;margin:20px auto;background:linear-gradient(170deg,#39435a,#232a38);border-radius:16px;min-height:calc(100% - 40px)}
+body.layout-pc .pc-content .memo{width:100%;max-width:740px;margin:0 auto;background:#fff}
+body.layout-pc .pc-content .album{width:100%;max-width:1080px;margin:0 auto;background:#fff}
+body.layout-pc .pc-content .sms-list,body.layout-pc .pc-content .sms-thread{width:100%;max-width:920px;margin:0 auto;background:#fff}
+body.layout-pc .pc-content .browser{background:#fff}
+body.layout-pc .pc-content .phone-tabbar{width:100%;max-width:380px;margin:0 auto}
+body.layout-pc .pc-content .phone-tabbar .ptb{white-space:nowrap}
 
 /* 设备选择（PC 端也可弹窗切换，沿用 devices） */
 body.layout-pc .devices{background:#1f2228}
@@ -148,3 +185,6 @@ body.layout-pc .devices{background:#1f2228}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* PC 左侧已有设备切换，隐藏系统设置页里重复的切换按钮 */
+body.layout-pc .switch-device{display:none}

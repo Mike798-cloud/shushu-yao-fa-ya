@@ -1,0 +1,156 @@
+/* ========== 第十二轮：殿堂级增强样式（工具 App / 发布 / 深色） ========== */
+
+/* ---- 通用滚动分区 ---- */
+.tool-scroll{flex:1;overflow-y:auto;background:#f2f2f7}
+.tool-h{padding:18px 18px 8px;font-size:13px;color:#8e8e93;letter-spacing:.5px}
+
+/* ---- 时钟 ---- */
+.clock-world,.clock-alarm{background:#fff}
+.cw-row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;
+  border-bottom:1px solid #f0f0f2}
+.cw-c{font-size:16px}.cw-t{font-size:20px;font-weight:600}
+.al-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+  border-bottom:1px solid #f0f0f2}
+.al-bd{display:flex;flex-direction:column;gap:2px}
+.al-t{font-size:22px;font-weight:500}.al-l{font-size:13px;color:#8e8e93}
+
+/* ---- 天气 ---- */
+.weather-page{flex:1;overflow-y:auto;background:linear-gradient(180deg,#3f7fd6,#2b5ea8);color:#fff}
+.weather-top{padding:34px 22px 26px;text-align:center}
+.wt-city{font-size:17px;opacity:.92}
+.wt-temp{font-size:72px;font-weight:200;line-height:1.1}
+.wt-cond{font-size:14px;opacity:.9;margin-top:6px}
+.weather-card{margin:0 14px 20px;background:rgba(255,255,255,.16);border-radius:14px;
+  backdrop-filter:blur(8px);overflow:hidden}
+.wd-row{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;
+  border-bottom:1px solid rgba(255,255,255,.14);font-size:15px}
+.wd-row:last-child{border-bottom:none}
+.wd-d{flex:1}.wd-c{flex:1;opacity:.9}
+.wd-t{flex:1;text-align:right}
+
+/* ---- 计算器（iOS 风格，真实可算） ---- */
+.calc-page{flex:1;display:flex;flex-direction:column;background:#000;padding:0 12px 16px}
+.calc-display{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;
+  padding:0 14px;font-size:64px;font-weight:200;color:#fff;min-height:110px}
+.calc-grid{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.calc-key{height:64px;border-radius:50%;font-size:26px;display:flex;align-items:center;
+  justify-content:center;color:#fff;background:#333335}
+.calc-key.zero{grid-column:span 2;border-radius:34px;justify-content:flex-start;padding-left:26px}
+.calc-key.fn{background:#a5a5aa;color:#000}
+.calc-key.op,.calc-key.eq{background:#ff9f0a}
+.calc-key:active{filter:brightness(1.25)}
+
+/* ---- 朋友圈：发布 ---- */
+.moment-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.moment-pick-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;
+  border:2px solid transparent}
+.moment-pick-grid img.sel{border-color:#07c160}
+.moment-edit{display:flex;flex-direction:column;gap:10px;text-align:left}
+.moment-edit .me-preview{width:100%;max-height:200px;object-fit:cover;border-radius:8px}
+.moment-edit .moment-ta{width:100%;min-height:84px;border:1px solid #eee;border-radius:8px;
+  padding:10px;font-size:15px;font-family:inherit;resize:none}
+
+/* ---- 相册：照片平铺（沿用 album-grid，补足间距） ---- */
+.album-grid.all-photos{padding:4px}
+
+/* ---- 浏览器搜索历史：整行可点、分隔线整行 ---- */
+.search-history .search-item{width:100%;box-sizing:border-box;justify-content:flex-start}
+
+/* ---- 连续消息：中间条隐藏头像、收紧间距 ---- */
+.msg.cont{margin-top:-8px}
+
+/* ========== 深色模式 ========== */
+html.dark{
+  --ink:#ececee; --sub:#a2a6ae; --faint:#7c818a; --line:#383a40;
+  --paper:#1c1c1e; --panel:#2c2c2e; --chatbg:#1c1c1e;
+}
+/* 页面级背景 */
+html.dark .wx-main,html.dark .contacts,html.dark .discover,html.dark .wx-me,
+html.dark .service,html.dark .wallet,html.dark .fav-page,html.dark .card-page,
+html.dark .ct-list,html.dark .profile,html.dark .wx-settings,html.dark .bills,
+html.dark .sms-list,html.dark .sms-thread,html.dark .shop-list,html.dark .goods-detail,
+html.dark .checkout,html.dark .order-ok,html.dark .browser-result,html.dark .web-article,
+html.dark .album,html.dark .memo,html.dark .settings,html.dark .tool-scroll,
+html.dark .phone-body,html.dark .recents,html.dark .minis,html.dark .mini-run,
+html.dark .paycode,html.dark .empty-state,html.dark .ph-page,html.dark .browser,
+html.dark .chat-input,html.dark .sms-input,html.dark .wx-tabbar,
+html.dark .contact-sep,html.dark .contact-idx,html.dark .discover-gap,
+html.dark .wx-search,html.dark .mini-cap{background:#1c1c1e}
+/* 卡片级背景 */
+html.dark .cell,html.dark .wx-card,html.dark .discover-row,html.dark .me-prof,
+html.dark .wxset-list,html.dark .fav-cell,html.dark .card-cell,html.dark .wallet-card,
+html.dark .wallet-row,html.dark .goods-cell,html.dark .gd-info,html.dark .gd-spec,
+html.dark .gd-qty,html.dark .co-addr,html.dark .co-item,html.dark .co-sum,
+html.dark .co-pay,html.dark .ok-orders,html.dark .web-card,html.dark .set-group,
+html.dark .svc-grid,html.dark .svc-mini,html.dark .contact-row,html.dark .ct-new,
+html.dark .ct-row,html.dark .pf-top,html.dark .pf-row,html.dark .bill-row,
+html.dark .recent-row,html.dark .sms-cell,html.dark .mw-goods,html.dark .mw-parcel,
+html.dark .mw-hero,html.dark .mw-hcard,html.dark .mw-job,html.dark .mc-pill,
+html.dark .switch-device,html.dark .pay-head,html.dark .pay-actions,html.dark .pay-grid,
+html.dark .bill-list,html.dark .grocery-cart,html.dark .cd-rows,
+html.dark .modal,html.dark .slot-row,html.dark .sub-back,html.dark .wxs-pill,
+html.dark .typing .tb,html.dark .chat-input .field,html.dark .sms-field,
+html.dark .af-thumb,html.dark .af-lock{background:#2c2c2e}
+/* 分隔线 */
+html.dark .contact-row:not(:last-child)::after,
+html.dark .wx-card .discover-row:not(:last-child)::after,
+html.dark .set-row,html.dark .memo-item,html.dark .cw-row,html.dark .al-row,
+html.dark .wd-row,html.dark .recent-row,html.dark .sms-cell,
+html.dark .bill-row,html.dark .wallet-card,html.dark .wallet-row,
+html.dark .fav-cell,html.dark .ct-new,html.dark .ct-row,html.dark .pf-row,
+html.dark .wxset-row,html.dark .modal .m-f,html.dark .modal .m-f button,
+html.dark .mc-pill button,html.dark .grocery-cart{border-color:#383a40}
+/* 对方聊天气泡（微信） */
+html.dark .msg .bubble{background:#2c2c2e;color:#ececee}
+html.dark .msg .bubble::after{border-right-color:#2c2c2e;border-bottom-color:#2c2c2e}
+/* 拨号圆键、浅色按钮改深色 */
+html.dark .key{background:#3a3a3c}
+html.dark .spec-opt,html.dark .q-btn,html.dark .pwd-box i,
+html.dark .sms-bubble{background:#3a3a3c;color:#ececee}
+/* 主文字颜色（硬编码深色文字） */
+html.dark .mp-n,html.dark .gd-label,html.dark .gc-t,html.dark .dr-n,html.dark .cr-n,
+html.dark .ct-n,html.dark .pf-n,html.dark .wr-n,html.dark .bl-n,html.dark .sn,
+html.dark .wa-h,html.dark .wa-p,html.dark .mr-empty,html.dark .svc-n,html.dark .ma-n,
+html.dark .pi,html.dark .mt,html.dark .cw-c,html.dark .al-t,
+html.dark .me-prof .mp-n,html.dark .fav-cell .fc-t,html.dark .card-cell .cc-shop,
+html.dark .profile .pf-row,html.dark .wxset-row{color:#ececee}
+/* 次文字 */
+html.dark .gc-sold,html.dark .gd-sold,html.dark .ci-spec,html.dark .oo-s,
+html.dark .mp-id,html.dark .mr-tip,html.dark .svc-title,html.dark .mr-sub,
+html.dark .fc-sub,html.dark .cc-sub,html.dark .mwj-tm,html.dark .pf-id,
+html.dark .rr-t,html.dark .sp,html.dark .mp,html.dark .mdate,html.dark .al-l,
+html.dark .wa-meta,html.dark .pc-tip{color:#a2a6ae}
+
+/* ========== 深色补漏：时钟 / 浏览器 / 地图 / 相册 / hover ========== */
+/* 时钟：容器底色 + 时间文字 */
+html.dark .clock-world,html.dark .clock-alarm{background:#1c1c1e}
+html.dark .cw-t{color:#ececee}
+html.dark .cw-row,html.dark .al-row{border-color:#383a40}
+/* 浏览器：地址栏 */
+html.dark .urlbar{background:#1c1c1e}
+html.dark .urlbar .u{background:#2c2c2e;color:#a2a6ae}
+html.dark .ub-nav{color:#a2a6ae}
+/* 相册：文件夹名 / 项数 */
+html.dark .af-n{color:#ececee}
+html.dark .af-c{color:#a2a6ae}
+/* PC 鼠标 hover 深色化（触屏无此状态） */
+html.dark .set-row:hover,html.dark .album-folder:hover,html.dark .lock-row:hover,
+html.dark .reply-opt:hover,html.dark .bill:hover{background:#2c2c2e}
+/* 天气：压暗成夜空蓝 */
+html.dark .weather-page{background:linear-gradient(180deg,#1b2c48,#121f30)}
+/* 地图：整页深色 */
+html.dark .map-page{background:#16181c}
+html.dark .map-bg{fill:#20242a}
+html.dark .map-water{fill:#1c3a55}
+html.dark .map-green{fill:#274233}
+html.dark .map-buildings{fill:#2e343c}
+html.dark .map-roads-minor{stroke:#39404a}
+html.dark .map-roads{stroke:#4a525d}
+html.dark .map-roads-dash{stroke:#8a7a45}
+html.dark .map-label{fill:#c4c9d2}
+html.dark .map-search{background:#2c2c2e;box-shadow:none}
+html.dark .ms-ph{color:#a2a6ae}
+html.dark .map-btn{background:#3a3a3c;color:#ececee;box-shadow:none;border:none}
+html.dark .map-card{background:#2c2c2e;box-shadow:none}
+html.dark .mc-n{color:#ececee}
+html.dark .mc-s{color:#a2a6ae}

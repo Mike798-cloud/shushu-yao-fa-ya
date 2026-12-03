@@ -2,6 +2,7 @@
 const Engine = (() => {
   const root=document.getElementById("app");
   let state=null, settings={fontSize:"m",muted:false,volumes:{}};
+  let dark=Storage.getBoolPref("dark",false);
   let isPC=false;
 
   /* 计算全部 require 总数（探索度分母） */
@@ -11,11 +12,11 @@ const Engine = (() => {
   },0);
 
   function freshState(){
-    return {nodeId:"A1",device:"ashu",app:null,thread:null,wxView:"chats",wxPage:null,
-      smsThread:null,phoneTab:"keypad",calling:null,dialNum:"",
+    return {nodeId:"A1",device:"ashu",app:null,thread:null,wxView:"chats",wxPage:null,pcRail:"chats",
+      smsThread:null,phoneTab:"keypad",albumTab:"album",calling:null,dialNum:"",
       seen:{},flags:{},social:{},replies:{},payTx:{},chatExtra:{},smsExtra:{},echoDone:{},
       fragments:[],toneScore:0,explored:0,exploration:0,choice:null,
-      player:null,addr:null,shopOrders:null,pwdTry:5,buySpec:null,buyQty:1,cutscene:true,browserSub:null,contactAccepted:false};
+      player:null,addr:null,shopOrders:null,pwdTry:5,buySpec:null,buyQty:1,cutscene:true,browserSub:null,contactAccepted:false,miniCart:0,myMoments:[]};
   }
 
   // 旧存档迁移：补齐新字段，复位子页面导航，避免读档停在深层页
@@ -47,12 +48,30 @@ const Engine = (() => {
   window.addEventListener("resize",()=>{
     clearTimeout(rt);
     rt=setTimeout(()=>{
-      const now=window.matchMedia("(min-width:1024px)").matches;
+      if(!state){ detect(); return; }
+      const oldPC=isPC;
+      const nowPC=window.matchMedia("(min-width:1024px)").matches;
+      if(oldPC!==nowPC) normalizeLayout(nowPC);
       detect();
-      if(state && now!==isPC){ /* 断点切换，重渲染 */ }
-      if(state) renderCurrent();
+      renderCurrent();
     },120);
   });
+  // 断点切换：导航状态归一，保持所在模块、不丢位置、不残留无入口页
+  function normalizeLayout(toPC){
+    if(!state.app) return;
+    if(state.app!=="wechat") return;
+    if(toPC){
+      if(state.wxPage) state.pcRail=Render.railOfPage(state.wxPage)||"chats";
+      else { state.pcRail=state.wxView==="contacts"?"contacts":"chats"; state.thread=null; }
+    } else {
+      if(state.wxPage) return; // 深层页手机端 wxSubPage 可直接渲染
+      const rail=state.pcRail||"chats";
+      state.wxPage=null; state.thread=null;
+      if(rail==="contacts") state.wxView="contacts";
+      else if(rail==="chats") state.wxView="chats";
+      else state.wxView=(rail==="moments"||rail==="video"||rail==="scan"||rail==="minis")?"discover":"me";
+    }
+  }
 
   /* ---------- 渲染当前层 ---------- */
   function renderCurrent(){
@@ -69,6 +88,13 @@ const Engine = (() => {
       mount(Render.desktop(state.device,state,openApp,()=>{state.pickDevice=true;renderCurrent();}));
       appendAdvance();
     }
+  }
+
+  // 从系统设置里切换设备：复位子页面，回到设备选择
+  function switchDevice(){
+    state.app=null; state.thread=null; state.wxPage=null; state.smsThread=null;
+    state.calling=null; state.pickDevice=true;
+    renderCurrent();
   }
 
   function showCutscene(){
@@ -109,11 +135,11 @@ const Engine = (() => {
     attachMini();
     markSeen();
   }
-  // 迷你播放栏：非音乐 App 且播放器已建立时，固定底部
+  // 手机端不再常驻迷你播放栏：fixed 底部必然遮挡 dock/tabbar，破坏真实感；
+  // 音乐控制在音乐 App 内完整提供。PC 端为静态内嵌条（不遮挡），在 fillPCContent 单独处理。
   function attachMini(){
     document.querySelectorAll(".mini-player").forEach(x=>x.remove());
-    if(state.app==="music"||!state.player) return;
-    const m=Render.miniPlayer(state); if(m) document.body.appendChild(m);
+    document.body.classList.remove("has-mini");
   }
 
   function openApp(id){
@@ -122,6 +148,7 @@ const Engine = (() => {
   function back(){
     AudioX.back();
     document.querySelectorAll(".mini-player").forEach(x=>x.remove());
+    document.body.classList.remove("has-mini");
     state.app=null; state.thread=null; state.wxPage=null; state.smsThread=null;
     renderCurrent();
   }
@@ -129,6 +156,7 @@ const Engine = (() => {
   function goHome(){
     AudioX.back();
     document.querySelectorAll(".mini-player").forEach(x=>x.remove());
+    document.body.classList.remove("has-mini");
     state.app=null;state.thread=null;state.wxPage=null;state.smsThread=null;state.calling=null;
     renderCurrent();
   }
@@ -166,7 +194,9 @@ const Engine = (() => {
   }
   function allMet(){
     const n=NODES[state.nodeId]; if(!n.require) return true;
-    return Object.keys(n.require).every(d=>deviceMet(state.nodeId,d));
+    // 主角(ashu)设备探索为强制门槛；妈妈(mom)设备为可选深度，不阻塞推进，
+    // 完成越多 exploration 越高，决定结局层次（B→A→C）
+    return deviceMet(state.nodeId,"ashu");
   }
 
   function appendAdvance(){
@@ -272,7 +302,6 @@ const Engine = (() => {
         <img src="${ed.img}" style="width:100%;height:200px;object-fit:cover;border-radius:12px">
         <div style="font-size:24px;font-weight:700">${ed.name}</div>
         <div class="font-serif" style="color:#c9c9c9;font-size:14.5px;line-height:2">${ed.text}</div>
-        <div style="color:#888;font-size:12px;margin-top:6px">探索度 ${Math.round(state.exploration*100)}% · 语气分 ${state.toneScore}</div>
         <div style="color:#777;font-size:13px;text-align:center;margin-top:10px">${NODES.A12.credit}</div>
       </div></div>`;
     const btnBar=document.createElement("div");
@@ -373,9 +402,11 @@ const Engine = (() => {
       mu.onchange=()=>{settings.muted=mu.checked;AudioX.setMuted(mu.checked);applySettings();};
     },50);
   }
+  function applyDark(){ document.documentElement.classList.toggle("dark",dark); }
+  function setDark(v){ dark=!!v; Storage.setBoolPref("dark",dark); applyDark(); }
   function applySettings(){
     document.documentElement.style.fontSize=({s:"13px",m:"15px",l:"17px"}[settings.fontSize]);
-    AudioX.setMuted(settings.muted);
+    AudioX.setMuted(settings.muted); applyDark();
   }
 
   function restart(){
@@ -425,9 +456,7 @@ const Engine = (() => {
     if(!data){
       inner=Render.el("div","view",'<div style="padding:40px;color:#999;text-align:center">暂无内容</div>');
     } else if(state.app==="wechat"){
-      const wx=Render.wechat(data,state);
-      wx.querySelector(".statusbar")?.remove();
-      inner=Render.pcWechatShell(wx,state);
+      inner=Render.pcWechatShell(data,state);
     } else if(state.app==="album"){
       let pcLocked=null;
       if(!state.flags.unlocked){
@@ -441,7 +470,7 @@ const Engine = (() => {
     inner.querySelector&&inner.querySelector(".statusbar")?.remove();
     if(state.app!=="wechat") inner.querySelector&&inner.querySelector(".navbar")?.remove();
     inner.style.position="static"; inner.style.inset="auto";
-    inner.style.height="100%"; inner.style.minHeight="100%";
+    inner.style.flex="1"; inner.style.minHeight="0"; inner.style.height="auto";
     if(state.app!=="wechat") inner.style.background="#fff";
     content.innerHTML=""; content.appendChild(inner);
     // PC 迷你播放栏：放进内容区底部
@@ -467,6 +496,6 @@ const Engine = (() => {
     hi.addEventListener("click",goHome);
     detect(); applySettings(); showSplash();
   }
-  return { boot, mount, photo, toast, renderCurrent, markWxFeature,
-    get state(){return state;} };
+  return { boot, mount, photo, toast, renderCurrent, markWxFeature, switchDevice, setDark,
+    get state(){return state;}, get dark(){return dark;} };
 })();

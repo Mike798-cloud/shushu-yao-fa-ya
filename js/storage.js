@@ -50,6 +50,10 @@ const Storage = (() => {
       a.href=URL.createObjectURL(blob); a.download="树树要发芽-存档.json"; a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),2000);
     },
+    // 全局布尔偏好（深色等，独立于游戏存档，标题页也生效）
+    getBoolPref(key,dv){ if(!ok) return dv; try{ const v=localStorage.getItem("sprout-pref-"+key);
+      return v==null?dv:v==="1"; }catch(e){ return dv; } },
+    setBoolPref(key,v){ if(ok){ try{ localStorage.setItem("sprout-pref-"+key,v?"1":"0"); }catch(e){} } },
     // 导入
     importFile(file){
       return new Promise((resolve)=>{

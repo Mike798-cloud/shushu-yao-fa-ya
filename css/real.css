@@ -2,36 +2,42 @@
 
 /* ---------- 微信主框架 ---------- */
 .wx-main{display:flex;flex-direction:column;background:#ededed;min-height:0}
-.wx-search{flex:none;background:#f7f7f7;color:#9a9a9a;font-size:14px;text-align:center;
-  padding:8px 0;display:flex;justify-content:center;gap:6px;align-items:center}
+.wx-search{flex:none;background:#f7f7f7;padding:9px 12px;display:flex}
+.wxs-pill{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:#e9e9eb;border-radius:8px;height:35px;color:#8a8a8a;font-size:15px}
 .wx-search .wxs{color:#888}
 .wx-list .cell{background:#fff}
 
 /* 通讯录 */
 .contacts{flex:1;overflow-y:auto;background:#fff}
-.contact-row{display:flex;align-items:center;gap:12px;padding:9px 16px;width:100%;text-align:left;
-  border-bottom:1px solid #f0f0f0}
+.contact-row{display:flex;align-items:center;gap:12px;padding:10px 16px;width:100%;text-align:left;
+  position:relative}
+.contact-row:not(:last-child)::after{content:"";position:absolute;left:66px;right:0;bottom:0;height:1px;background:#ededed}
 .contact-row .cr-ic{width:38px;height:38px;border-radius:7px;display:flex;align-items:center;
   justify-content:center;color:#fff}
 .contact-row .cr-ic svg{width:21px;height:21px}
-.contact-row .cr-av{width:38px;height:38px;border-radius:7px;display:flex;align-items:center;
+.contact-row .cr-av{width:40px;height:40px;border-radius:6px;display:flex;align-items:center;
   justify-content:center;color:#fff;font-size:16px}
 .contact-row .cr-n{flex:1;font-size:16px}
 .contact-row .cr-a{color:#c8c8c8;font-size:20px}
-.contact-idx{padding:4px 16px;background:#f7f7f7;color:#888;font-size:13px}
+.contact-sep{height:8px;background:#f7f7f7}
+.contact-idx{padding:5px 16px;background:#f7f7f7;color:#888;font-size:13px}
 
 /* 发现 / 我 通用行 */
-.discover,.me{flex:1;overflow-y:auto;background:#f2f3f5}
-.discover-row{display:flex;align-items:center;gap:14px;padding:13px 16px;background:#fff;width:100%;
-  text-align:left;border-bottom:1px solid #f0f0f0}
+.discover,.wx-me{flex:1;overflow-y:auto;background:#f2f3f5;padding:12px 16px}
+.wx-card{background:#fff;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.discover-row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:#fff;width:100%;
+  text-align:left}
+.wx-card .discover-row:not(:last-child){border-bottom:none;position:relative}
+.wx-card .discover-row:not(:last-child)::after{content:"";position:absolute;left:60px;right:0;bottom:0;height:1px;background:#ededed}
 .discover-row .dr-ic{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;
   justify-content:center;color:#fff}
 .discover-row .dr-ic svg{width:19px;height:19px}
 .discover-row .dr-n{flex:1;font-size:16px}
 .discover-row .dr-a{color:#c8c8c8;font-size:20px}
 .discover-gap{height:10px;background:#f2f3f5}
-.me-prof{display:flex;align-items:center;gap:14px;padding:22px 16px;background:#fff;width:100%;
-  text-align:left;color:#c8c8c8;font-size:22px}
+.me-prof{display:flex;align-items:center;gap:14px;padding:20px 16px;background:#fff;width:100%;
+  text-align:left;color:#c8c8c8;font-size:22px;border-radius:10px;margin-bottom:12px}
 .me-prof .mp-av{width:64px;height:64px;border-radius:10px;display:flex;align-items:center;
   justify-content:center;color:#fff;font-size:26px}
 .me-prof .mp-bd{flex:1;display:flex;flex-direction:column;gap:6px}
@@ -99,10 +105,11 @@
   color:#fff}
 .ma-ic svg{width:26px;height:26px}
 .ma-n{font-size:13px;color:#333}
-.mini-cap{flex:none;height:44px;display:flex;justify-content:flex-end;align-items:center;gap:10px;
+.mini-cap{flex:none;height:44px;display:flex;justify-content:flex-end;align-items:center;
   padding:0 14px;background:#f2f3f5}
-.mc-dot,.mc-circle{border:1px solid #c8c8c8;background:#fff;border-radius:16px;height:30px;
-  color:#333;font-size:15px;padding:0 12px}
+.mc-pill{display:flex;align-items:center;border:1px solid #d2d2d2;background:#fff;border-radius:16px;height:32px;overflow:hidden}
+.mc-pill button{background:#fff;border:none;color:#333;font-size:15px;height:100%;padding:0 14px;display:flex;align-items:center}
+.mc-pill button+button{border-left:1px solid #e2e2e2}
 .mini-run{flex:1;overflow-y:auto;background:#f6f7f9}
 .mr-head{display:flex;align-items:center;gap:10px;padding:16px;font-size:17px;font-weight:600}
 .mr-ic{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
@@ -188,11 +195,12 @@
 .phone-body{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
 .keypad{flex:1;display:flex;flex-direction:column;padding:10px 24px}
 .dial-display{min-height:46px;display:flex;align-items:center;justify-content:center}
-.dn{font-size:26px;letter-spacing:1px}
-.key-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.key{display:flex;flex-direction:column;align-items:center;justify-content:center;height:58px;border-radius:50%;
-  background:#f2f3f5}
-.key .k-n{font-size:22px}.key .k-s{font-size:10px;color:#888;letter-spacing:1px}
+.dn{font-size:32px;letter-spacing:2px;font-weight:400}
+.key-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;justify-items:center}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(86px,100%);
+  aspect-ratio:1;border-radius:50%;background:#d1d5db}
+.key:active{background:#b8bcc2}
+.key .k-n{font-size:30px;font-weight:400}.key .k-s{font-size:9px;color:#6b7280;letter-spacing:2px}
 .dial-ctl{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;margin-top:16px}
 .dial-call{width:64px;height:64px;border-radius:50%;background:#07c160;color:#fff;display:flex;
   align-items:center;justify-content:center;justify-self:center}
@@ -214,8 +222,8 @@
 .recent-row.missed .rr-n{color:#fa5151}
 
 .phone-tabbar{flex:none;height:54px;border-top:1px solid #e6e6e6;display:flex;background:#fff}
-.ptb{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:#888}
-.ptb.active{color:#07c160;font-weight:600}
+.ptb{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:#8e8e93}
+.ptb.active{color:#007aff;font-weight:600}
 
 /* 系统通话页 */
 .call-screen{position:absolute;inset:0;background:linear-gradient(180deg,#2a2f3a,#171a21);color:#fff;display:flex;
@@ -238,28 +246,27 @@
 /* ---------- 短信 ---------- */
 .sms-list{flex:1;overflow-y:auto;background:#fff}
 .sms-cell{display:flex;gap:12px;padding:12px 16px;width:100%;text-align:left;border-bottom:1px solid #f2f2f2}
-.sms-cell .sa{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  color:#fff;font-size:18px;flex:none}
+.sms-cell .sa{display:none}
+.sms-cell{padding:11px 16px}
 .sms-cell .sbd{flex:1;min-width:0}
 .sms-cell .sn{font-size:16px}
-.sms-cell .sp{font-size:13px;color:#888;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sms-cell .st{font-size:12px;color:#bbb;flex:none}
+.sms-cell .sp{font-size:14px;color:#8e8e93;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sms-cell .st{font-size:12px;color:#c7c7cc;flex:none}
 
-.sms-thread{flex:1;display:flex;flex-direction:column;min-height:0;background:#f2f3f5}
-.sms-scroll{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.sms-thread{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
+.sms-scroll{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
 .sms-msg{display:flex;gap:8px;align-items:flex-end}
-.sms-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  color:#fff;font-size:14px;flex:none}
-.sms-bubble{max-width:74%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.5;
-  background:#fff;word-break:break-word}
+.sms-av{display:none}
+.sms-bubble{max-width:74%;padding:9px 14px;border-radius:18px;font-size:16px;line-height:1.4;
+  background:#e9e9eb;color:#000;word-break:break-word}
 .sms-msg.me{flex-direction:row-reverse}
-.sms-msg.me .sms-bubble{background:#3478f6;color:#fff}
-.copy-code{align-self:flex-start;background:#eaf1ff;color:#3478f6;font-size:13px;border-radius:14px;
+.sms-msg.me .sms-bubble{background:#0b93f6;color:#fff}
+.copy-code{align-self:flex-start;background:#e9f3fe;color:#0b93f6;font-size:13px;border-radius:14px;
   padding:7px 14px}
-.sms-input{flex:none;background:#f7f7f7;border-top:1px solid #e2e2e2;padding:8px 12px;display:flex;gap:8px;
+.sms-input{flex:none;background:#fff;border-top:1px solid #e6e6e6;padding:8px 12px calc(8px + var(--safe-b));display:flex;gap:8px;
   align-items:center}
-.sms-field{flex:1;background:#fff;border-radius:18px;min-height:38px;padding:9px 14px;font-size:15px}
-.sms-send{color:#3478f6;font-size:15px;padding:0 8px}
+.sms-field{flex:1;background:#f2f2f7;border-radius:18px;min-height:36px;padding:8px 14px;font-size:16px}
+.sms-send{color:#0b93f6;font-size:16px;padding:0 8px}
 
 /* ---------- 音乐 ---------- */
 .music-page{flex:1;overflow-y:auto;background:linear-gradient(170deg,#39435a,#232a38);color:#fff;
@@ -273,11 +280,11 @@
 .pi-t{font-size:20px;font-weight:600}.pi-a{font-size:13px;color:#b9c0cc;margin-top:6px}
 .player-prog{width:100%;display:flex;align-items:center;gap:10px}
 .pp-t{font-size:11px;color:#aab;flex:none;width:38px;text-align:center}
-.pp-range{flex:1;accent-color:#07c160;height:4px}
+.pp-range{flex:1;accent-color:#fa2d48;height:4px}
 .player-ctl{display:flex;align-items:center;gap:34px;margin:26px 0}
 .pc-btn{color:#fff;background:transparent;width:40px;height:40px;display:flex;align-items:center}
 .pc-btn svg{width:30px;height:30px}
-.pc-play{width:62px;height:62px;border-radius:50%;background:#07c160;color:#fff;display:flex;
+.pc-play{width:62px;height:62px;border-radius:50%;background:#fa2d48;color:#fff;display:flex;
   align-items:center;justify-content:center}
 .pc-play svg{width:28px;height:28px}
 .player-lyrics{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:10px;text-align:center}
@@ -490,3 +497,28 @@
 .web-article .wa-h,.web-article .wa-meta,.web-article .wa-p,.web-article .wa-end{margin-left:4px;margin-right:4px}
 .web-article .wa-h{margin-top:18px}
 .web-article .wa-p{background:#fff;border-radius:8px;padding:16px;margin-top:14px}
+
+/* ========== 第十一轮新增：真实交互配套样式 ========== */
+/* 设置页：切换设备（iOS 白卡蓝字） */
+.switch-device{display:block;width:100%;margin-top:14px;padding:14px 16px;background:#fff;color:#0b93f6;
+  font-size:15px;text-align:center}
+.switch-device:active{background:#f2f3f5}
+/* 支付金额与提示 */
+.pay-amt{text-align:center;font-size:22px;font-weight:600;margin:6px 0 4px}
+.pay-tip{text-align:center;font-size:12.5px;color:#9aa0a8;margin-top:10px}
+/* 我的二维码名片 */
+.qr-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.qr-card .qr-grid{width:184px;height:184px}
+.qr-name{font-size:13px;color:#666}
+/* 银行卡列表 */
+.bank-cards{display:flex;flex-direction:column;gap:12px;padding:4px 2px;text-align:left}
+.bank-card-item{border-radius:12px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.bc-bank{font-size:15px;opacity:.92}
+.bc-no{font-size:17px;letter-spacing:1px}
+/* 买菜底部结算栏 */
+.grocery-cart{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:#fff;border-top:1px solid #eee}
+.gc-ic{font-size:14px;color:#333}
+.gc-ic b{color:#07c160;font-size:16px;margin:0 2px}
+.gc-go{padding:8px 20px;border-radius:18px;background:#07c160;color:#fff;font-size:14px;border:none}
+.gc-go:active{filter:brightness(.92)}

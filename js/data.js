@@ -60,6 +60,9 @@ const ICONS = {
   memo:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gMe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gMe)"/><rect x="15" y="13" width="18" height="22" rx="2.5" fill="#fff"/><line x1="19" y1="20" x2="29" y2="20" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="25" x2="29" y2="25" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><line x1="19" y1="30" x2="25" y2="30" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>',
   settings:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gSe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8794"/><stop offset="1" stop-color="#4b5563"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gSe)"/><path d="M24 16a8 8 0 100 16 8 8 0 000-16zm0 5a3 3 0 110 6 3 3 0 010-6z" fill="#fff"/><path d="M22.5 12h3l.6 3.1a9.6 9.6 0 012.3 1.3l2.9-1.3 2.1 2.1-1.3 2.9a9.6 9.6 0 011.3 2.3l3.1.6v3l-3.1.6a9.6 9.6 0 01-1.3 2.3l1.3 2.9-2.1 2.1-2.9-1.3a9.6 9.6 0 01-2.3 1.3L25.5 36h-3l-.6-3.1a9.6 9.6 0 01-2.3-1.3l-2.9 1.3-2.1-2.1 1.3-2.9a9.6 9.6 0 01-1.3-2.3L12 25.1v-3l3.1-.6a9.6 9.6 0 011.3-2.3l-1.3-2.9 2.1-2.1 2.9 1.3a9.6 9.6 0 012.3-1.3z" fill="#fff" opacity="0.55"/></svg>',
   map:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gMa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gMa)"/><path d="M14 16l7-2.5 7 2.5 7-2.5v18l-7 2.5-7-2.5-7 2.5z" fill="#fff"/><line x1="21" y1="13.5" x2="21" y2="32" stroke="#0ea5e9" stroke-width="2"/><line x1="28" y1="16" x2="28" y2="34.5" stroke="#0ea5e9" stroke-width="2"/></svg>',
+  clock:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gCl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gCl)"/><circle cx="24" cy="24" r="13" fill="#fff"/><path d="M24 15v9l6.5 4" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="24" cy="24" r="1.4" fill="#1c1c1e"/></svg>',
+  weather:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gWt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3ff"/><stop offset="1" stop-color="#1e6fe0"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gWt)"/><circle cx="19" cy="18" r="6" fill="#ffd54a"/><path d="M20 33a6 6 0 011-11.9 8 8 0 0115.2 2.4A5.5 5.5 0 0135 33z" fill="#fff"/></svg>',
+  calc:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gCa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2937"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gCa)"/><rect x="13" y="11" width="22" height="8" rx="2" fill="#fff" opacity="0.85"/><g fill="#fff"><circle cx="16.5" cy="25" r="1.8"/><circle cx="24" cy="25" r="1.8"/><circle cx="31.5" cy="25" r="1.8"/><circle cx="16.5" cy="32" r="1.8"/><circle cx="24" cy="32" r="1.8"/><rect x="29.7" y="29.7" width="3.6" height="8.2" rx="1.8" fill="#ff9f0a"/></g></svg>',
   pay:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gPa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gPa)"/><rect x="12" y="15" width="24" height="18" rx="3" fill="#fff"/><circle cx="31" cy="24" r="3" fill="#ea580c"/><path d="M21 21h7M21 27h7" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/></svg>',
   shop:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gSh)"/><path d="M15 16h19l-2 11a2 2 0 01-2 1.7H19a2 2 0 01-2-1.7z" fill="#fff"/><path d="M19.5 31a2.5 2.5 0 100 5 2.5 2.5 0 000-5zm10 0a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM16.5 13.5L15 16" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
   "switch":'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="20" fill="rgba(255,255,255,0.16)"/><path d="M15 20a10 10 0 0116-4l3 3M33 28a10 10 0 01-16 4l-3-3" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M34 14v5h-5M14 34v-5h5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>'
@@ -103,12 +106,14 @@ const APPS = {
   ashu:[
     {id:"wechat",n:"微信"},{id:"phone",n:"电话"},{id:"sms",n:"短信"},
     {id:"browser",n:"浏览器"},{id:"album",n:"相册"},{id:"music",n:"音乐"},
-    {id:"memo",n:"备忘录"},{id:"settings",n:"设置"},{id:"map",n:"地图"}
+    {id:"memo",n:"备忘录"},{id:"settings",n:"设置"},{id:"map",n:"地图"},
+    {id:"clock",n:"时钟"},{id:"weather",n:"天气"},{id:"calc",n:"计算器"}
   ],
   mom:[
     {id:"wechat",n:"微信"},{id:"phone",n:"电话"},{id:"sms",n:"短信"},
     {id:"browser",n:"浏览器"},{id:"album",n:"相册"},{id:"music",n:"音乐"},
-    {id:"memo",n:"备忘录"},{id:"settings",n:"设置"},{id:"map",n:"地图"}
+    {id:"memo",n:"备忘录"},{id:"settings",n:"设置"},{id:"map",n:"地图"},
+    {id:"clock",n:"时钟"},{id:"weather",n:"天气"},{id:"calc",n:"计算器"}
   ]
 };
 
@@ -116,20 +121,25 @@ const APPS = {
 const COMMONS = {
   ashu:{
     settings:{rows:[
-      {ic:"wifi",c:"#576b95",l:"WLAN",v:"已连接"},
+      {ic:"wifi",c:"#576b95",l:"无线局域网",v:"已连接"},
       {ic:"bluetooth",c:"#3c78d8",l:"蓝牙",v:"开启"},
-      {ic:"moon",c:"#5d6d7e",l:"深色模式",sw:true,on:true},
+      {ic:"moon",c:"#5d6d7e",l:"深色模式",sw:true},
       {ic:"display",c:"#8a6a3c",l:"显示与亮度"},
-      {ic:"battery",c:"#5d7a4a",l:"电池",v:"省电模式"},
-      {ic:"bell",c:"#b9772e",l:"通知管理"},
-      {ic:"phone",c:"#6b7280",l:"关于手机",v:"安卓 13"}
+      {ic:"battery",c:"#5d7a4a",l:"电池",v:"低电量模式"},
+      {ic:"bell",c:"#b9772e",l:"通知"},
+      {ic:"phone",c:"#6b7280",l:"关于本机",v:"iPhone"}
     ]},
     music:{songs:[
-      {t:"夜空中最亮的星",a:"逃跑计划",c:IMG.night,dur:252,ly:["夜空中最亮的星","能否听清","那仰望的人","心底的孤独和叹息"]},
+      {t:"夜空中最亮的星",a:"逃跑计划",c:IMG.night,dur:252,ly:["能否听清","那仰望的人","心底的孤独和叹息"]},
       {t:"理想三旬",a:"陈鸿宇",c:IMG.sketchbook,dur:210,ly:["雨后有车驶来","驶过暮色苍白","旧铁皮往南开"]},
       {t:"阿树的demo",a:"李树",c:IMG.sprout,dur:198,ly:["小树苗","慢慢长","总有一天","能摸到光"]}
     ]},
     map:{placeholder:"临江市 · 老城区"},
+    clock:{world:[["北京","09:00"],["上海","09:00"],["东京","10:00"],["伦敦","01:00"]],
+      alarms:[{t:"07:00",label:"起床",on:true},{t:"22:30",label:"睡觉",on:false}]},
+    weather:{now:{t:24,cond:"多云",hi:27,lo:21},
+      days:[["今天","多云",27,21],["明天","小雨",25,20],["周三","晴",28,22],["周四","多云",26,21]]},
+    calc:{},
     shop:{goods:[
       {id:"g1",img:IMG.artroom,title:"专业水彩颜料套装 24色 学生入门",price:86,old:128,sold:1200,spec:["12色","24色","36色"]},
       {id:"g2",img:IMG.sketchbook,title:"160g 速写本 100张 不易透色",price:18.5,old:25,sold:3400,spec:["1本","3本装","5本装"]},
@@ -148,7 +158,7 @@ const COMMONS = {
       {who:"group",text:"周末记得回家吃饭",imgs:[IMG.dinner],time:"昨天",likes:["ashu"]}
     ]},
     phone:{calls:[
-      {n:"妈妈",type:"语音通话",t:"今天 18:02",missed:true},
+      {n:"妈妈",type:"语音通话",t:"今天 17:52",missed:true},
       {n:"快递驿站",type:"呼入",t:"昨天 14:20",missed:false},
       {n:"小胖",type:"语音通话",t:"周三 21:10",missed:false}
     ]},
@@ -201,9 +211,9 @@ const COMMONS = {
     settings:{rows:[
       {ic:"font",c:"#b9772e",l:"字体大小",v:"超大"},
       {ic:"bell",c:"#b9772e",l:"来电铃声",v:"默认"},
-      {ic:"network",c:"#576b95",l:"移动网络"},
+      {ic:"network",c:"#576b95",l:"蜂窝网络"},
       {ic:"battery",c:"#5d7a4a",l:"电池",v:"正常"},
-      {ic:"phone",c:"#6b7280",l:"关于手机",v:"安卓 9"}
+      {ic:"phone",c:"#6b7280",l:"关于本机",v:"iPhone"}
     ]},
     music:{songs:[
       {t:"夫妻双双把家还",a:"黄梅戏",c:IMG.oldphoto,dur:205,ly:["树上的鸟儿成双对","绿水青山带笑颜"]},
@@ -211,6 +221,11 @@ const COMMONS = {
       {t:"小城故事",a:"邓丽君",c:IMG.city,dur:188,ly:["小城故事多","充满喜和乐"]}
     ]},
     map:{placeholder:"临江市"},
+    clock:{world:[["北京","09:00"],["上海","09:00"],["东京","10:00"],["伦敦","01:00"]],
+      alarms:[{t:"04:00",label:"出摊",on:true},{t:"06:30",label:"收摊",on:true}]},
+    weather:{now:{t:24,cond:"多云",hi:27,lo:21},
+      days:[["今天","多云",27,21],["明天","小雨",25,20],["周三","晴",28,22],["周四","多云",26,21]]},
+    calc:{},
     shop:{goods:[
       {id:"m1",img:IMG.oldphoto,title:"防蓝光老花镜 轻便不易压鼻",price:25,old:39,sold:5600,spec:["100度","200度","300度"]},
       {id:"m2",img:IMG.market,title:"家用不锈钢蒸锅 双层",price:69,old:99,sold:2100,spec:["26cm","28cm","30cm"]},

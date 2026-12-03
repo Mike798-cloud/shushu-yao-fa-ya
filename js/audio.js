@@ -97,6 +97,9 @@ const AudioX = (() => {
     pay(){ tone(660,0.1,"sine",0.1); tone(880,0.12,"sine",0.1,0.09); tone(1320,0.2,"sine",0.1,0.18); },
     error(){ tone(220,0.18,"square",0.06); tone(180,0.22,"square",0.06,0.1); },
     shutter(){ noiseBurst(0.1,0.22,1800); tone(1400,0.05,"triangle",0.06); },
+    // 电话回铃音（两声“嘟”）与接通轻提示
+    ringback(){ tone(440,0.9,"sine",0.08,0); tone(440,0.9,"sine",0.08,1.5); },
+    connected(){ tone(520,0.09,"sine",0.07); },
     lowBattery(){ tone(440,0.2,"sine",0.1); tone(330,0.25,"sine",0.08,0.18); },
     // —— 分层环境音 ——
     startEnv(kind){
